@@ -41,7 +41,10 @@
                     <div class="d-flex flex-stack flex-grow-1 flex-wrap flex-md-nowrap">
                         <!--begin::Content-->
                         <div class="mb-3 mb-md-0 fw-semibold">
-                            <h4 class="text-gray-900 fw-bold" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; display: inline-block;">{{ $item->file }}</h4>
+                            <h4 class="text-gray-900 fw-bold" 
+                                style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; display: inline-block;">
+                                {{ basename($item->file) }}
+                            </h4>
                             <div class="fs-6 text-gray-700 pe-7">File Dokumen Karya</div>
                         </div>
                         <!--end::Content-->
@@ -92,7 +95,23 @@
 								<!--begin::Notice-->
                                     @php
                                         $isBerbahaya = $riwayat->persentase >= 30;
-                                        $bgClass = $isBerbahaya ? 'bg-light-danger border-danger badge-danger' : 'bg-light-success border-success badge-success';
+
+                                        $bgClass = $isBerbahaya 
+                                            ? 'bg-light-danger border-danger badge-danger' 
+                                            : 'bg-light-success border-success badge-success';
+
+                                        // ID terakhir
+                                        $lastId = $item->riwayatPlagiasi->max('id');
+                                        $isTerakhir = $riwayat->id === $lastId;
+
+                                        // jumlah riwayat
+                                        $jumlahRiwayat = $item->riwayatPlagiasi->count();
+
+                                        // ambil update_count dari layanan
+                                        $updateCount = $item->update_count ?? 1;
+
+                                        // kondisi tambahan
+                                        $bolehHapus = $jumlahRiwayat >= $updateCount;
                                     @endphp
                                     <div class="notice d-flex {{ $bgClass }} rounded border border-dashed flex-shrink-0 p-4 mb-2">
                                         <!--begin::Icon-->
@@ -106,7 +125,7 @@
                                                     <div class="text-gray-900 fw-bold text-hover-primary mt-2" >Download Dokumen Hasil Plagiasi</div>
                                                 </a>
                                                 <div class="fs-6 text-gray-700 pe-7" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; display: inline-block;">
-                                                    {{ $riwayat->hasil }}
+                                                    {{ basename($riwayat->hasil) }}
                                                 </div>
                                             </div>
                                             <!--end::Content-->
@@ -114,11 +133,15 @@
                                             <div class="badge py-4 px-5 fs-6 {{ $isBerbahaya ? 'badge-danger' : 'badge-success' }} me-2">
                                                 {{ $riwayat->persentase }}%
                                             </div>
-                                            <a href="javascript:void(0);" 
-                                            class="badge py-4 px-5 fs-6 badge-warning hover-scale"
-                                            onclick="confirmDelete('#')">
-                                                <span class="ki-outline ki-trash text-white fs-5"></span>
-                                            </a>
+                                            @can('layanan cekplagiasi-hapus riwayat')
+                                                @if($isTerakhir && $bolehHapus)
+                                                    <a href="javascript:void(0);" 
+                                                        class="badge py-4 px-5 fs-6 badge-warning hover-scale"
+                                                        onclick="confirmDelete('{{ route('riwayat.destroy', $riwayat->id) }}')">
+                                                        <span class="ki-outline ki-trash text-white fs-5"></span>
+                                                    </a>
+                                                @endif
+                                            @endcan
 
                                             <!--end::Action-->
                                         </div>
@@ -153,7 +176,7 @@
 function confirmDelete(url) {
     Swal.fire({
         title: 'Apakah Anda yakin?',
-        text: "Data plagiasi ini akan dihapus permanen!",
+        text: "Riwayat Hasil Cek plagiasi ini akan dihapus permanen!",
         icon: 'warning',
         showCancelButton: true,
         confirmButtonText: 'Ya, hapus!',

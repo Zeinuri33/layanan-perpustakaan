@@ -153,7 +153,7 @@
                                             <!--end::Label-->
                                             <!--begin::Col-->
                                             <div class="col-lg-8 fv-row">
-                                                <input type="text" value="{{ $plagiasi->mahasiswa->programstudi->fakultas }}" class="form-control mb-3 mb-lg-0" placeholder="Program Studi" readonly>
+                                                <input type="text" value="{{ $plagiasi->mahasiswa->programstudi->fakultas ?? '-' }}" class="form-control mb-3 mb-lg-0" placeholder="Program Studi" readonly>
                                             </div>
                                             <!--end::Col-->
                                         </div>
@@ -196,14 +196,20 @@
                                         <!--end::Input group-->
                                         <div class="separator mb-6"></div>
                                         <!--end::Input group-->
+                                        <!--end::Input group-->
                                         <div class="row mb-6">
                                             <label class="col-lg-4 col-form-label required fw-semibold fs-6">Dosen Pembimbing I Tugas Akhir</label>
                                             <!--end::Label-->
                                             <div class="col-lg-8 fv-row">
                                                 <select class="form-select" name="dosen_id" data-control="select2" data-hide-search="false" data-placeholder="Cari Dosen Pembimbing">
-                                                    <option value="{{ $plagiasi->dosen_id }}">{{  $plagiasi->dosen->nidn. ' - ' .$plagiasi->dosen->nama }}</option>
+                                                    <option value="{{ $plagiasi->dosen_id }}">
+                                                        {{ ($plagiasi->dosen->nidn ?? '-') . ' - ' . ($plagiasi->dosen->nama ?? '-') }}
+                                                    </option>
+
                                                     @foreach ($dosen as $item)
-                                                    <option value="{{ $item->id }}">{{  $item->nidn. ' - ' .$item->nama }}</option>
+                                                        <option value="{{ $item->id }}">
+                                                            {{ $item->nidn . ' - ' . $item->nama }}
+                                                        </option>
                                                     @endforeach
                                                 </select>
                                             </div>
@@ -213,7 +219,9 @@
                                             <!--end::Label-->
                                             <div class="col-lg-8 fv-row">
                                                 <select class="form-select" name="dosen2_id" data-control="select2" data-hide-search="false" data-placeholder="Cari Dosen Pembimbing">
-                                                    <option value="{{ $plagiasi->dosen2_id }}">{{  $plagiasi->dosen2->nidn. ' - ' .$plagiasi->dosen2->nama }}</option>
+                                                    <option value="{{ $plagiasi->dosen2_id }}">
+                                                        {{ ($plagiasi->dosen2->nidn ?? '-') . ' - ' . ($plagiasi->dosen2->nama ?? '-') }}
+                                                    </option>
                                                     @foreach ($dosen as $item)
                                                     <option value="{{ $item->id }}">{{  $item->nidn. ' - ' .$item->nama }}</option>
                                                     @endforeach

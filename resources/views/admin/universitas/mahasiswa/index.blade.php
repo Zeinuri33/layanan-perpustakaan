@@ -95,9 +95,9 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td>{{ $item->prodi }}</td>
+                                    <td>{{ $item->prodi ?? '-' }}</td>
                                     <td>
-                                        {{ $item->programstudi->fakultas }}
+                                        {{ $item->programstudi->fakultas ?? '-' }}
                                     </td>
                                     <td></td>
                                     <td>{{ $item->kecamatan .' '. $item->kabupaten .' '. $item->provinsi }}</td>

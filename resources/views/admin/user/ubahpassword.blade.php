@@ -27,18 +27,31 @@
                 <!--end::Heading-->
                 <!--begin::Input group-->
                 <div class="text-center fv-row mb-2">
-                    <!--begin::Label-->
                     <div class="card-body d-flex flex-center flex-column">
                         <!--begin::Avatar-->
                         <div class="symbol symbol-125px symbol-circle mb-4">
-                            <img src="{{ asset('/storage/foto/' . $item->foto) }}" alt="image" />
+                            @if ($item->foto)
+                                <img src="{{ asset('/storage/foto/' . $item->foto) }}" alt="image" />
+                            @else
+                                @php
+                                    $inisial = collect(explode(' ', $item->name))
+                                                ->map(fn($word) => strtoupper(substr($word, 0, 1)))
+                                                ->take(2)
+                                                ->implode('');
+                                @endphp
+                                <div class="symbol-label fs-1 fw-bold bg-light-primary text-primary">
+                                    {{ $inisial }}
+                                </div>
+                            @endif
                         </div>
                         <!--end::Avatar-->
+
                         <!--begin::Name-->
-                        <a href="#" class="fs-2 text-gray-800 text-hover-primary fw-bold mb-2">{{ $item->name }}</a>
+                        <a href="#" class="fs-2 text-gray-800 text-hover-primary fw-bold mb-2">
+                            {{ $item->name }}
+                        </a>
                         <!--end::Name-->
                     </div>
-                    <!--end::Hint-->
                 </div>
                 <!--end::Input group-->
                 <!--end::Input group-->

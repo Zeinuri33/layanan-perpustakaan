@@ -143,7 +143,7 @@
                 <td class="colon">:</td>
                 <td class="skripsi">{{ $plagiasi->judul }}</td>
             </tr>
-            @else                
+            @else
             <tr>
                 <td class="label">NIM</td>
                 <td class="colon">:</td>
@@ -178,7 +178,7 @@
                         $plagiasi->mahasiswa->prodi == 'Tadris Matematika'
                     )
                     Tarbiyah
-                    @elseif( 
+                    @elseif(
                         $plagiasi->mahasiswa->prodi == 'Arsitektur' ||
                         $plagiasi->mahasiswa->prodi == 'Budidaya Perikanan' ||
                         $plagiasi->mahasiswa->prodi == 'Teknologi Hasil Perikanan' ||
@@ -205,7 +205,7 @@
             <tr>
                 <td class="label">Prodi</td>
                 <td class="colon">:</td>
-                <td>{{ $plagiasi->mahasiswa->prodi }}</td>
+                <td>{{ $plagiasi->mahasiswa->prodi ?? '-' }}</td>
             </tr>
             <tr>
                 <td class="label">Kecamatan</td>
@@ -240,10 +240,10 @@
             <div class="isi">
                 <table>
                     <tr>
-                        <td>1. {{ $plagiasi->dosen?->nama }}</td>
+                        <td>1. {{ $plagiasi->dosen?->nama ?? '-' }}</td>
                     </tr>
                     <tr>
-                        <td>2. {{ $plagiasi->dosen2?->nama }}</td>
+                        <td>2. {{ $plagiasi->dosen2?->nama ?? '-' }}</td>
                     </tr>
                 </table>
             </div>
@@ -283,7 +283,7 @@
                             @if(optional($plagiasi->riwayatPlagiasi->last())->persentase <= 30)
                                 @if(optional($plagiasi->riwayatPlagiasi->last())->persentase == null)
                                 @else
-                                <td>{!! DNS2D::getBarcodeHTML("www.lib.ibrahimy.ac.id/hasilcekplagiasi=$plagiasi->id", 'QRCODE', 2, 2) !!}</td>
+                                <td>{!! DNS2D::getBarcodeHTML("www.layanan.lib.ibrahimy.ac.id/hasilcekplagiasi=$plagiasi->id", 'QRCODE', 3, 3) !!}</td>
                                 <td style="text-align: left; vertical-align: middle;">
                                     <img src="ibrahimy/ttdelektronik.png" alt="TTD" style="width: 60%; height: auto; margin-left: 10px;">
                                 </td>

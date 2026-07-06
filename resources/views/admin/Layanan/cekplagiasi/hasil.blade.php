@@ -29,10 +29,16 @@
                 </div>
                 <div class="fv-row mb-7">
                     <!--begin::Label-->
-                    <label class="required fw-semibold fs-6 mb-2 ">Persentase</label>
+                    <label class="required fw-semibold fs-6 mb-2">Persentase</label>
                     <!--end::Label-->
                     <!--begin::Input-->
-                    <input type="number" name="persentase" class="form-control mb-3 mb-lg-0" placeholder="Masukkan Persentase Plagasi" required>
+                    <input type="number"
+                        name="persentase"
+                        class="form-control mb-3 mb-lg-0"
+                        placeholder="Masukkan Persentase Plagiasi"
+                        min="0"
+                        max="100"
+                        required>
                     <!--end::Input-->
                 </div>
                 <div class="fv-row mb-12">

@@ -4,121 +4,39 @@ namespace App\Http\Controllers\Layanan;
 
 use App\Http\Controllers\Controller;
 use App\Models\Dosen;
-use App\Models\Prodi;
 use App\Models\Layanan\Layanan_plagiasi;
 use App\Models\Layanan\Riwayat_plagiasi;
 use App\Models\Mahasiswa;
+use App\Models\Prodi;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class CekplagiasiController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $search = $request->search;
 
-        // Ambil rata-rata plagiasi terakhir per prodi (via relasi), angkatan 2021
+        // ================= DEFAULT ANGKATAN =================
+        $defaultAngkatan = now()->year - 4;
+        $angkatan = $request->filled('angkatan')
+            ? $request->angkatan
+            : $defaultAngkatan;
+
+        // ================= RATA-RATA PLAGIASI =================
         $rataPlagiasi = DB::table('prodis as p')
-        ->leftJoin('mahasiswas as m', function ($join) {
-            $join->on('p.id', '=', 'm.prodi_id')
-                ->where('m.angkatan', '2021');
-        })
-        ->leftJoin('layanan_plagiasis as lp', 'm.id', '=', 'lp.mahasiswa_id')
-        ->leftJoin('riwayat_plagiasis as rp', function ($join) {
-            $join->on('lp.id', '=', 'rp.layanan_plagiasi_id')
-                ->whereRaw('rp.created_at = (
-                    SELECT MAX(created_at)
-                    FROM riwayat_plagiasis
-                    WHERE layanan_plagiasi_id = lp.id
-                )');
-        })
-        ->select(
-            'p.prodi as prodi',
-            'p.fakultas',
-            DB::raw('AVG(rp.persentase) as rata_plagiasi')
-        )
-        ->groupBy('p.id', 'p.prodi', 'p.fakultas')
-        ->orderBy('p.fakultas')
-        ->get();
-
-
-        $totalRataPlagiasi = round(
-            $rataPlagiasi->filter(fn($item) => $item->rata_plagiasi !== null)->avg('rata_plagiasi'), 2
-        );
-
-
-        $plagiasi = Layanan_plagiasi::with('mahasiswa')
-        ->orderByDesc('updated_at') // urutkan berdasarkan waktu terakhir diedit
-        ->get();
-
-        // Hitung jumlah mahasiswa yang cek lebih dari 1 kali
-        $riwayat = Riwayat_plagiasi::with('layananPlagiasi.mahasiswa')->get();
-
-        $grouped = $riwayat->groupBy(function ($item) {
-            return optional($item->layananPlagiasi)->mahasiswa_id;
-        });
-
-        $jumlahPutra = 0;
-        $jumlahPutri = 0;
-
-        foreach ($grouped as $group) {
-            $mahasiswa = optional($group->first()->layananPlagiasi)->mahasiswa;
-
-            if (!$mahasiswa) continue;
-
-            // Filter hanya angkatan 2020 dan yang cek > 1 kali
-            if (($mahasiswa->angkatan ?? substr($mahasiswa->nim, 0, 4)) != 2021) continue;
-            if ($group->count() <= 1) continue;
-
-            // Pisahkan berdasarkan jenis kelamin
-            if ($mahasiswa->jk === 'Putra') {
-                $jumlahPutra++;
-            } elseif ($mahasiswa->jk === 'Putri') {
-                $jumlahPutri++;
-            }
-        }
-
-        $jumlahTotal = $jumlahPutra + $jumlahPutri;
-
-
-        $grouped = $riwayat
-            ->groupBy(function ($item) {
-                return optional($item->layananPlagiasi)->mahasiswa_id;
-            });
-
-        $putra = 0;
-        $putri = 0;
-
-        foreach ($grouped as $group) {
-            $mahasiswa = optional($group->first()->layananPlagiasi)->mahasiswa;
-            if (!$mahasiswa) continue;
-
-            // Filter hanya angkatan 2021
-            if ($mahasiswa->angkatan != 2021) continue;
-
-            $bayar = max($group->count() - 1, 0) * 5000;
-
-            if ($mahasiswa->jk == 'Putra') {
-                $putra += $bayar;
-            } elseif ($mahasiswa->jk == 'Putri') {
-                $putri += $bayar;
-            }
-        }
-
-        $totalPendapatan = $putra + $putri;
-
-        return view('admin.Layanan.cekplagiasi.index', compact('plagiasi' , 'rataPlagiasi', 'jumlahTotal' , 'totalPendapatan', 'putra', 'putri', 'jumlahPutra' , 'jumlahPutri' , 'totalRataPlagiasi'));
-    }
-
-    public function rekap()
-    {
-        $rataPlagiasi = DB::table('prodis as p')
-            ->leftJoin('mahasiswas as m', function ($join) {
+            ->leftJoin('mahasiswas as m', function ($join) use ($angkatan) {
                 $join->on('p.id', '=', 'm.prodi_id')
-                    ->where('m.angkatan', '2021');
+                    ->where('m.angkatan', $angkatan);
             })
             ->leftJoin('layanan_plagiasis as lp', 'm.id', '=', 'lp.mahasiswa_id')
             ->leftJoin('riwayat_plagiasis as rp', function ($join) {
@@ -129,25 +47,99 @@ class CekplagiasiController extends Controller
                         WHERE layanan_plagiasi_id = lp.id
                     )');
             })
-            ->leftJoin('riwayat_plagiasis as all_rp', 'lp.id', '=', 'all_rp.layanan_plagiasi_id')
             ->select(
-                'p.prodi as prodi',
+                'p.prodi',
                 'p.fakultas',
-                DB::raw('COALESCE(AVG(rp.persentase), 0) as rata_plagiasi'),
-                DB::raw('COUNT(DISTINCT CASE WHEN all_rp.id IS NOT NULL THEN m.id END) as jumlah_mahasiswa_cek'),
-                DB::raw('COUNT(DISTINCT CASE WHEN rp.persentase <= 30 THEN m.id END) as jumlah_plagiasi_ok')
+                DB::raw('AVG(rp.persentase) as rata_plagiasi')
             )
             ->groupBy('p.id', 'p.prodi', 'p.fakultas')
-            ->orderByDesc(DB::raw('COALESCE(AVG(rp.persentase), 0)'))
+            ->orderBy('p.fakultas')
             ->get();
 
         $totalRataPlagiasi = round(
-            $rataPlagiasi->filter(fn($item) => $item->jumlah_mahasiswa_cek > 0)->avg('rata_plagiasi'), 2
+            $rataPlagiasi
+                ->whereNotNull('rata_plagiasi')
+                ->avg('rata_plagiasi'),
+            2
         );
 
-        return view('admin.Layanan.cekplagiasi.rekap', compact('rataPlagiasi' , 'totalRataPlagiasi'));
-    }
+        // ================= LIST PLAGIASI =================
+        $plagiasi = Layanan_plagiasi::with('mahasiswa')
+            ->whereHas('mahasiswa', function ($q) use ($angkatan, $search) {
+                $q->where('angkatan', $angkatan);
 
+                if ($search) {
+                    $q->where(function ($qq) use ($search) {
+                        $qq->where('nim', 'like', "%{$search}%")
+                        ->orWhere('nama', 'like', "%{$search}%");
+                    });
+                }
+            })
+            ->orderByDesc('updated_at')
+            ->paginate(100)
+            ->withQueryString();
+
+        // ================= RIWAYAT CEK > 1 KALI =================
+        $riwayat = Riwayat_plagiasi::with('layananPlagiasi.mahasiswa')
+            ->whereHas('layananPlagiasi.mahasiswa', function ($q) use ($angkatan) {
+                $q->where('angkatan', $angkatan);
+            })
+            ->get()
+            ->groupBy(fn ($item) =>
+                optional($item->layananPlagiasi)->mahasiswa_id
+            );
+
+        $jumlahPutra = 0;
+        $jumlahPutri = 0;
+        $putra = 0;
+        $putri = 0;
+
+        foreach ($riwayat as $group) {
+            if ($group->count() <= 1) continue;
+
+            $mahasiswa = optional($group->first()->layananPlagiasi)->mahasiswa;
+            if (!$mahasiswa) continue;
+
+            $bayar = ($group->count() - 1) * 5000;
+
+            if ($mahasiswa->jk === 'Putra') {
+                $jumlahPutra++;
+                $putra += $bayar;
+            } elseif ($mahasiswa->jk === 'Putri') {
+                $jumlahPutri++;
+                $putri += $bayar;
+            }
+        }
+
+        $jumlahMahasiswaAngkatan = Layanan_plagiasi::whereHas('mahasiswa', function ($q) use ($angkatan) {
+        $q->where('angkatan', $angkatan);
+        })
+        ->distinct('mahasiswa_id')
+        ->count('mahasiswa_id');
+
+
+        $jumlahTotal = $jumlahPutra + $jumlahPutri;
+        $totalPendapatan = $putra + $putri;
+
+        return view(
+            'admin.Layanan.cekplagiasi.index',
+            compact(
+                'plagiasi',
+                'rataPlagiasi',
+                'jumlahTotal',
+                'totalPendapatan',
+                'putra',
+                'putri',
+                'jumlahPutra',
+                'jumlahPutri',
+                'totalRataPlagiasi',
+                'search',
+                'angkatan',
+                'defaultAngkatan',
+                'jumlahMahasiswaAngkatan' // ⬅️ tambahkan
+            )
+        );
+    }
 
     public function create()
     {
@@ -159,7 +151,6 @@ class CekplagiasiController extends Controller
 
     public function store(Request $request)
     {
-
         $request->validate([
             'nim' => 'required',
             'nama' => 'required',
@@ -169,28 +160,40 @@ class CekplagiasiController extends Controller
 
         $nim = $request->nim;
 
-        // Cek apakah nim sudah ada dan punya data plagiasi
+        // ==============================
+        // CEK MAHASISWA
+        // ==============================
         $mahasiswa = Mahasiswa::where('nim', $nim)->first();
 
         if ($mahasiswa) {
             $sudahAdaPlagiasi = Layanan_plagiasi::where('mahasiswa_id', $mahasiswa->id)->exists();
 
             if ($sudahAdaPlagiasi) {
-                return redirect()->back()->with('error', 'Mahasiswa ini sudah memiliki data plagiasi.');
+                return back()->with('error', 'Mahasiswa ini sudah memiliki data plagiasi.');
             }
         }
-        
+
+        // ==============================
+        // CARI PRODI
+        // ==============================
         $prodi = Prodi::where('prodi', $request->prodi)->first();
 
         if (!$prodi) {
             return back()->withErrors(['prodi' => 'Prodi tidak ditemukan']);
         }
 
-        // Jika belum ada, buat mahasiswa baru atau gunakan yang sudah ada
+        // ==============================
+        // HITUNG ANGKATAN (TAHUN - 4)
+        // ==============================
+        $angkatan = Carbon::now()->year - 4;
+
+        // ==============================
+        // SIMPAN MAHASISWA
+        // ==============================
         if (!$mahasiswa) {
             $mahasiswa = Mahasiswa::create([
                 'nim' => $nim,
-                'angkatan' => '2021',
+                'angkatan' => $angkatan,
                 'nama' => $request->nama,
                 'prodi' => $request->prodi,
                 'jk' => $request->jk,
@@ -201,14 +204,25 @@ class CekplagiasiController extends Controller
             ]);
         }
 
-        // Format nama file
-        $fileExtension = $request->file('file')->getClientOriginalExtension();
-        $fileName = Str::slug('File_'.$mahasiswa->nama . '_' . $mahasiswa->nim . '_' . $mahasiswa->prodi) . '.' . $fileExtension;
+        // ==============================
+        // FORMAT NAMA FILE
+        // ==============================
+        $file = $request->file('file');
+        $ext = $file->getClientOriginalExtension();
 
-        // Upload ke Google Drive
-        $filePath = $request->file('file')->storeAs('', $fileName, 'google');
+        $kodeProdi = $prodi->kode; // pastikan field ini ada
+        $nama = Str::slug($mahasiswa->nama);
 
-        // Simpan layanan plagiasi
+        $fileName = $kodeProdi . '-' . $nama . '-' . $mahasiswa->nim . '-Cek.' . $ext;
+
+        // ==============================
+        // UPLOAD KE STORAGE (PUBLIC)
+        // ==============================
+        $filePath = $file->storeAs('cekplagiasi/tugas-akhir', $fileName, 'public');
+
+        // ==============================
+        // SIMPAN DATA
+        // ==============================
         Layanan_plagiasi::create([
             'mahasiswa_id' => $mahasiswa->id,
             'dosen_id' => $request->dosen_id,
@@ -217,61 +231,8 @@ class CekplagiasiController extends Controller
             'file' => $filePath,
         ]);
 
-        return redirect('/admin/layanan-cekplagiasi')->with('success', 'Data berhasil disimpan.');
-    }
-    
-    // Download file dari Google Drive
-    public function download($id)
-    {
-        $plagiasi = Layanan_plagiasi::findOrFail($id);
-        $fileContent = Storage::disk('google')->get($plagiasi->file);
-
-        return response($fileContent)
-            ->header('Content-Type', 'application/octet-stream')
-            ->header('Content-Disposition', 'attachment; filename="' . $plagiasi->file . '"');
-    }
-    public function downloadhasil($id)
-    {
-        $riwayat = Riwayat_plagiasi::findOrFail($id);
-
-        $fileContent = Storage::disk('google')->get($riwayat->hasil);
-
-        return response($fileContent)
-            ->header('Content-Type', 'application/octet-stream')
-            ->header('Content-Disposition', 'attachment; filename="' . $riwayat->hasil . '"');
-    }
-
-    public function tambah(Request $request)
-    {
-
-        $request->validate([
-            'file' => 'required|file|mimes:pdf,doc,docx',
-        ]);
-
-         // Cek apakah mahasiswa sudah memiliki entri di layanan_plagiasis
-        $existingEntry = Layanan_plagiasi::where('nama', $request->nama)->exists();
-
-        if ($existingEntry) {
-            return redirect()->back()->with('error', 'Yang bersangkutan sudah memiliki data plagiasi.');
-        }
-
-        // Buat nama file sesuai dengan NIM, nama mahasiswa, dan persentase
-        $fileExtension = $request->file('file')->getClientOriginalExtension();
-        $fileName = Str::slug('File_'.$request->nama) . '.' . $fileExtension;
-
-        // Unggah file ke Google Drive
-        $filePath = $request->file('file')->storeAs('', $fileName, 'google');
-
-         // Simpan data ke database
-         Layanan_plagiasi::create([
-             'nama' => $request->nama,
-             'judul' => $request->judul,
-             'ket' => $request->ket,
-             'file' => $filePath,
-         ]);
-
-
-        return redirect('/admin/layanan-cekplagiasi')->with('success', 'Data berhasil disimpan.');
+        return redirect('/admin/layanan-cekplagiasi')
+            ->with('success', 'Data berhasil disimpan.');
     }
 
     public function edit($id)
@@ -292,11 +253,14 @@ class CekplagiasiController extends Controller
 
         $plagiasi = Layanan_plagiasi::findOrFail($id);
 
-        // Update data mahasiswa terkait (alamat)
+        // ==============================
+        // UPDATE MAHASISWA
+        // ==============================
         if ($plagiasi->mahasiswa_id) {
             $mahasiswa = Mahasiswa::find($plagiasi->mahasiswa_id);
+
             if ($mahasiswa) {
-                $mahasiswa->nama = $request->nama; // kalau nama bisa diubah
+                $mahasiswa->nama = $request->nama;
                 $mahasiswa->kecamatan = $request->kecamatan;
                 $mahasiswa->kabupaten = $request->kabupaten;
                 $mahasiswa->provinsi = $request->provinsi;
@@ -304,164 +268,101 @@ class CekplagiasiController extends Controller
             }
         }
 
-        // Update dosen pembimbing
+        // ==============================
+        // UPDATE DATA PLAGIASI
+        // ==============================
         $plagiasi->dosen_id = $request->dosen_id;
         $plagiasi->dosen2_id = $request->dosen2_id;
-
-        // Update judul
         $plagiasi->judul = $request->judul;
 
-        // Handle file jika diupload
+        // ==============================
+        // HANDLE FILE
+        // ==============================
         if ($request->hasFile('file')) {
-            // hapus file lama dari Google Drive
-            if ($plagiasi->file) {
-                Storage::disk('google')->delete($plagiasi->file);
+
+            // hapus file lama
+            if ($plagiasi->file && Storage::disk('public')->exists($plagiasi->file)) {
+                Storage::disk('public')->delete($plagiasi->file);
             }
 
-            $fileExtension = $request->file('file')->getClientOriginalExtension();
-            $fileCount = Layanan_plagiasi::where('mahasiswa_id', $plagiasi->mahasiswa_id)->count();
+            $file = $request->file('file');
+            $ext = $file->getClientOriginalExtension();
 
-            $fileName = Str::slug(
-                ($plagiasi->mahasiswa->nama ?? $plagiasi->nama) . '_' .
-                ($plagiasi->mahasiswa->nim ?? '') . '_' .
-                ($plagiasi->mahasiswa->prodi ?? '') . '_' .
-                $fileCount
-            ) . '.' . $fileExtension;
+            $mahasiswa = $plagiasi->mahasiswa;
+            $prodi = Prodi::find($mahasiswa->prodi_id);
 
-            $filePath = $request->file('file')->storeAs('', $fileName, 'google');
+            $kodeProdi = $prodi->kode ?? 'PRODI';
+            $nama = Str::slug($mahasiswa->nama);
+
+            $fileName = $kodeProdi . '-' . $nama . '-' . $mahasiswa->nim . '-Cek.' . $ext;
+
+            // simpan ke storage
+            $filePath = $file->storeAs('cekplagiasi/tugas-akhir', $fileName, 'public');
+
             $plagiasi->file = $filePath;
         }
 
         $plagiasi->save();
 
-        return redirect('/admin/layanan-cekplagiasi')->with('success', 'Data berhasil diperbarui.');
+        return redirect('/admin/layanan-cekplagiasi')
+            ->with('success', 'Data berhasil diperbarui.');
     }
 
-    public function perbarui(Request $request, $id)
-    {
-        $request->validate([
-            'file' => 'nullable|file|mimes:pdf,doc,docx',
-        ]);
-
-        // Ambil data plagiasi berdasarkan ID
-        $plagiasi = Layanan_plagiasi::findOrFail($id);
-
-        // Jika ada file baru, hapus file lama dan upload yang baru
-        if ($request->hasFile('file')) {
-            // Hapus file lama dari Google Drive
-            Storage::disk('google')->delete($plagiasi->file);
-
-            // Buat nama file baru
-            $fileExtension = $request->file('file')->getClientOriginalExtension();
-            $fileName = Str::slug($plagiasi->nama) . '.' . $fileExtension;
-
-            // Upload file baru
-            $filePath = $request->file('file')->storeAs('', $fileName, 'google');
-
-            $plagiasi->update([
-                'nama' => $request->nama,
-                'judul' => $request->judul,
-                'ket' => $request->ket,
-                'file' => $filePath
-            ]);
-        }else{
-            $plagiasi->update([
-                'nama' => $request->nama,
-                'judul' => $request->judul,
-                'ket' => $request->ket,
-            ]);
-        }
-
-        return redirect('/admin/layanan-cekplagiasi')->with('success', 'Data berhasil diperbarui.');
-    }
-
-    public function destroy($id)
+    // Download file dari Google Drive
+    public function download($id)
     {
         $plagiasi = Layanan_plagiasi::findOrFail($id);
 
-        // Hapus file dari Google Drive jika ada
-        if ($plagiasi->file) {
-            Storage::disk('google')->delete($plagiasi->file);
+        // cek apakah file ada
+        if (!Storage::disk('public')->exists($plagiasi->file)) {
+            abort(404, 'File tidak ditemukan');
         }
 
-        // Hapus data dari database
-        $plagiasi->delete();
+        // ambil path lengkap
+        $filePath = Storage::disk('public')->path($plagiasi->file);
 
-        return redirect('/admin/layanan-cekplagiasi')->with('success', 'Data berhasil dihapus!');
+        // ambil nama file saja
+        $fileName = basename($plagiasi->file);
+
+        return response()->download($filePath, $fileName);
     }
-    
-    public function uploadUlang(Request $request, $id)
-    {
-        $request->validate([
-            'file' => 'required|file|mimes:pdf,doc,docx',
-        ]);
 
-        // Ambil data layanan plagiasi
-        $plagiasi = Layanan_plagiasi::findOrFail($id);
-
-        // Ambil relasi mahasiswa jika ada
-        $mahasiswa = Mahasiswa::find($plagiasi->mahasiswa_id);
-
-        // Hitung update count saat ini dan siapkan untuk upload baru
-        $fileCount = ($plagiasi->update_count ?? 1) + 1;
-
-        if ($request->hasFile('file')) {
-            // Hapus file lama dari Google Drive
-            if ($plagiasi->file) {
-                Storage::disk('google')->delete($plagiasi->file);
-            }
-
-            // Ekstensi file
-            $fileExtension = $request->file('file')->getClientOriginalExtension();
-
-            // Nama file format: file_nama_nim_prodi_keX.ext
-            $fileName = Str::slug(
-                ($mahasiswa->nama ?? $plagiasi->nama) . '_' .
-                ($mahasiswa->nim ?? '') . '_' .
-                ($mahasiswa->prodi ?? '') . '_' .
-                $fileCount
-            ) . '.' . $fileExtension;
-
-            // Upload file ke Google Drive
-            $filePath = $request->file('file')->storeAs('', $fileName, 'google');
-
-            // Simpan ke model
-            $plagiasi->file = $filePath;
-            $plagiasi->update_count = $fileCount;
-            $plagiasi->updated_at = now(); // update waktu terakhir
-            $plagiasi->save();
-        }
-
-        return redirect()->back()->with('success', 'File berhasil diunggah ulang.');
-    }
 
     public function hasil(Request $request, $id)
     {
+
         $plagiasi = Layanan_plagiasi::findOrFail($id);
 
-        if ($plagiasi->nama == null) {
-            # code...
-            // Ambil data plagiasi berdasarkan ID
-            $mahasiswa = Mahasiswa::where('id', $plagiasi->mahasiswa_id)->firstOrFail();
+        // ambil mahasiswa
+        $mahasiswa = Mahasiswa::findOrFail($plagiasi->mahasiswa_id);
 
-            // Cek jumlah file mahasiswa yang sudah diunggah untuk menambah nomor urut
-            $timestamp = Carbon::now()->format('YmdHis');
-            // Buat nama file sesuai format: NIM_Nama_Prodi_X
-            $fileExtension = $request->file('hasil')->getClientOriginalExtension();
-            $fileName = Str::slug('hasil_'.$mahasiswa->nim . '_' . $mahasiswa->nama . '_' . $mahasiswa->prodi . '_' . $request->persentase . '_' . $timestamp) . '.' . $fileExtension;
+        // ambil prodi
+        $prodi = Prodi::find($mahasiswa->prodi_id);
 
-            // Upload file baru ke Google Drive
-            $filePath = $request->file('hasil')->storeAs('', $fileName, 'google');
+        $kodeProdi = $prodi->kode ?? 'PRODI';
+        $nama = Str::slug($mahasiswa->nama);
+        $nim = $mahasiswa->nim;
+        $persentase = $request->persentase;
 
+        // file
+        $file = $request->file('hasil');
+        $ext = $file->getClientOriginalExtension();
 
-            $riwayat = Riwayat_plagiasi::create([
-                'layanan_plagiasi_id' => $plagiasi->id,
-                'persentase' => $request->persentase,
-                'hasil' => $filePath
-            ]);
+        // format nama file
+        $fileName = $kodeProdi . '-' . $nama . '-' . $nim . '-hasil-' . $persentase . '.' . $ext;
 
-            $dosen1 = Dosen::where('id', $plagiasi->dosen_id)->first();
-            $dosen2 = Dosen::where('id', $plagiasi->dosen2_id)->first();
+        // simpan ke storage
+        $filePath = $file->storeAs('cekplagiasi/tugas-akhir/hasil', $fileName, 'public');
+
+        // simpan ke riwayat
+        $riwayat = Riwayat_plagiasi::create([
+            'layanan_plagiasi_id' => $plagiasi->id,
+            'persentase' => $persentase,
+            'hasil' => $filePath
+        ]);
+
+        $dosen1 = Dosen::where('id', $plagiasi->dosen_id)->first();
+        $dosen2 = Dosen::where('id', $plagiasi->dosen2_id)->first();
 
             $curl = curl_init();
 
@@ -474,12 +375,13 @@ Dengan ini kami informasikan bahwa Mahasiswa bimbingan Bapak/Ibu:
 
 Nama : *'.$mahasiswa->nama.'*
 Program Studi : *'.$mahasiswa->prodi.'*
+Calon Lulusan : *'.$mahasiswa->angkatan + 4 .'*
 Judul Skripsi : *_"'.$plagiasi->judul.'"_*
 
 telah melakukan cek plagiasi skripsi ke-'.$plagiasi->update_count.' di Perpustakaan Ibrahimy pada '. Carbon::parse($riwayat->created_at)->isoFormat('dddd, D MMMM Y') .' dengan hasil persentase plagiasi *'.$request->persentase.'%*.
 
 dokumen hasil cek plagiasi dapat di unduh melalui tautan berikut:
-📃 https://www.lib.ibrahimy.ac.id/layanan-cekplagiasi/hasil/'.$riwayat->id.'
+📃 https://layanan.lib.ibrahimy.ac.id/layanan-cekplagiasi/hasil/'.$riwayat->id.'
 
 Terima kasih atas perhatian dan kerja sama Bapak/Ibu.
 
@@ -499,12 +401,13 @@ Dengan ini kami informasikan bahwa salah satu mahasiswa dari Program Studi '.$ma
 
 Nama : *'.$mahasiswa->nama.'*
 Program Studi : *'.$mahasiswa->prodi.'*
+Calon Lulusan : *'.$mahasiswa->angkatan + 4 .'*
 Judul Skripsi : *_"'.$plagiasi->judul.'"_*
 
 telah melakukan cek plagiasi skripsi ke-'.$plagiasi->update_count.' di Perpustakaan Ibrahimy pada '. Carbon::parse($riwayat->created_at)->isoFormat('dddd, D MMMM Y') .' dengan hasil persentase plagiasi *'.$request->persentase.'%*.
 
 dokumen hasil cek plagiasi dapat di unduh melalui tautan berikut:
-📃 https://www.lib.ibrahimy.ac.id/layanan-cekplagiasi/hasil/'.$riwayat->id.'
+📃 https://layanan.lib.ibrahimy.ac.id/layanan-cekplagiasi/hasil/'.$riwayat->id.'
 
 Terima kasih atas perhatian dan kerja sama Bapak/Ibu.
 
@@ -562,27 +465,294 @@ _Wassalamu’alaikum warahmatullahi wabarakatuh._
             curl_close($curl);
 
 
-        }else{
-
-            $timestamp = Carbon::now()->format('YmdHis');
-            // Buat nama file baru
-            $fileExtension = $request->file('hasil')->getClientOriginalExtension();
-            $fileName = Str::slug('Hasil_'.$plagiasi->nama. '-' . $request->persentase .'-' . $timestamp) . '.' . $fileExtension;
-
-            // Upload file baru
-            $filePath = $request->file('hasil')->storeAs('', $fileName, 'google');
-
-            Riwayat_plagiasi::create([
-                'layanan_plagiasi_id' => $plagiasi->id,
-                'persentase' => $request->persentase,
-                'hasil' => $filePath
-            ]);
-        }
-
-
         return back()->with('success', 'Hasil Plagiasi berhasil diupload.');
 
     }
+
+    public function downloadhasil($id)
+    {
+        $riwayat = Riwayat_plagiasi::findOrFail($id);
+
+        // cek file ada atau tidak
+        if (!Storage::disk('public')->exists($riwayat->hasil)) {
+            abort(404, 'File tidak ditemukan');
+        }
+
+        // path lengkap file
+        $filePath = Storage::disk('public')->path($riwayat->hasil);
+
+        // ambil nama file saja
+        $fileName = basename($riwayat->hasil);
+
+        return response()->download($filePath, $fileName);
+    }
+
+
+    public function hapushasil($id)
+    {
+        $riwayat = Riwayat_plagiasi::findOrFail($id);
+
+        // hapus file dari storage
+        if ($riwayat->hasil && Storage::disk('public')->exists($riwayat->hasil)) {
+            Storage::disk('public')->delete($riwayat->hasil);
+        }
+
+        // hapus data
+        $riwayat->delete();
+
+        return back()->with('success', 'Riwayat Hasil berhasil dihapus');
+    }
+
+    public function uploadUlang(Request $request, $id)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:pdf,doc,docx',
+        ]);
+
+        // ambil data
+        $plagiasi = Layanan_plagiasi::findOrFail($id);
+        $mahasiswa = Mahasiswa::find($plagiasi->mahasiswa_id);
+
+        // ambil prodi
+        $prodi = Prodi::find($mahasiswa->prodi_id);
+
+        // hitung update ke-
+        $fileCount = ($plagiasi->update_count ?? 1) + 1;
+
+        if ($request->hasFile('file')) {
+
+            // hapus file lama
+            if ($plagiasi->file && Storage::disk('public')->exists($plagiasi->file)) {
+                Storage::disk('public')->delete($plagiasi->file);
+            }
+
+            $file = $request->file('file');
+            $ext = $file->getClientOriginalExtension();
+
+            $kodeProdi = $prodi->kode ?? 'PRODI';
+            $nama = Str::slug($mahasiswa->nama);
+            $nim = $mahasiswa->nim;
+
+            // format nama baru + count
+            $fileName = $kodeProdi . '-' . $nama . '-' . $nim . '-Cek-' . $fileCount . '.' . $ext;
+
+            // simpan ke storage
+            $filePath = $file->storeAs('cekplagiasi/tugas-akhir', $fileName, 'public');
+
+            // update data
+            $plagiasi->file = $filePath;
+            $plagiasi->update_count = $fileCount;
+            $plagiasi->updated_at = now();
+            $plagiasi->save();
+        }
+
+        return back()->with('success', 'File berhasil diunggah ulang.');
+    }
+
+
+
+
+
+
+    public function rekap(Request $request)
+    {
+        // default angkatan = tahun sekarang
+        $defaultAngkatan = Carbon::now()->year;
+
+        // ambil input
+        $angkatan = $request->angkatan ?? $defaultAngkatan;
+        $search = $request->search;
+
+        $rataPlagiasi = DB::table('prodis as p')
+            ->leftJoin('mahasiswas as m', function ($join) use ($angkatan) {
+                $join->on('p.id', '=', 'm.prodi_id');
+
+                // filter angkatan
+                if ($angkatan != 'all') {
+                    $join->where('m.angkatan', $angkatan);
+                }
+            })
+            ->leftJoin('layanan_plagiasis as lp', 'm.id', '=', 'lp.mahasiswa_id')
+
+            // ambil riwayat terakhir
+            ->leftJoin('riwayat_plagiasis as rp', function ($join) {
+                $join->on('lp.id', '=', 'rp.layanan_plagiasi_id')
+                    ->whereRaw('rp.created_at = (
+                        SELECT MAX(created_at)
+                        FROM riwayat_plagiasis
+                        WHERE layanan_plagiasi_id = lp.id
+                    )');
+            })
+
+            ->leftJoin('riwayat_plagiasis as all_rp', 'lp.id', '=', 'all_rp.layanan_plagiasi_id')
+
+            // FILTER SEARCH
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('m.nama', 'like', "%{$search}%")
+                    ->orWhere('m.nim', 'like', "%{$search}%");
+                });
+            })
+
+            ->select(
+                'p.prodi as prodi',
+                'p.fakultas',
+                DB::raw('COALESCE(AVG(rp.persentase), 0) as rata_plagiasi'),
+                DB::raw('COUNT(DISTINCT CASE WHEN all_rp.id IS NOT NULL THEN m.id END) as jumlah_mahasiswa_cek'),
+                DB::raw('COUNT(DISTINCT CASE WHEN rp.persentase <= 30 THEN m.id END) as jumlah_plagiasi_ok')
+            )
+            ->groupBy('p.id', 'p.prodi', 'p.fakultas')
+            ->orderByDesc(DB::raw('COALESCE(AVG(rp.persentase), 0)'))
+            ->get();
+
+        // rata-rata total (hanya yang ada data)
+        $totalRataPlagiasi = round(
+            $rataPlagiasi
+                ->filter(fn($item) => $item->jumlah_mahasiswa_cek > 0)
+                ->avg('rata_plagiasi'),
+            2
+        );
+
+        return view('admin.Layanan.cekplagiasi.rekap', compact(
+            'rataPlagiasi',
+            'totalRataPlagiasi',
+            'angkatan',
+            'search',
+            'defaultAngkatan'
+        ));
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    public function nonTA(Request $request)
+    {
+        $search = $request->search;
+
+        // Query dasar (JANGAN kena pagination)
+        $baseQuery = Layanan_plagiasi::whereNull('mahasiswa_id')
+            ->when($search, function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%");
+            });
+
+        // Data untuk tabel (pagination)
+        $plagiasi = (clone $baseQuery)
+            ->orderByDesc('updated_at')
+            ->paginate(10)
+            ->withQueryString();
+
+        // Jumlah cek TOTAL (tetap, tidak terpengaruh page)
+        $jumlahCek = (clone $baseQuery)->count();
+
+        // Total biaya
+        $totalBiaya = $jumlahCek * 5000;
+
+        return view(
+            'admin.Layanan.cekplagiasi.non-ta',
+            compact('plagiasi', 'search', 'jumlahCek', 'totalBiaya')
+        );
+    }
+
+
+    public function tambah(Request $request)
+    {
+
+        $request->validate([
+            'file' => 'required|file|mimes:pdf,doc,docx',
+        ]);
+
+         // Cek apakah mahasiswa sudah memiliki entri di layanan_plagiasis
+        $existingEntry = Layanan_plagiasi::where('nama', $request->nama)->exists();
+
+        if ($existingEntry) {
+            return redirect()->back()->with('error', 'Yang bersangkutan sudah memiliki data plagiasi.');
+        }
+
+        // Buat nama file sesuai dengan NIM, nama mahasiswa, dan persentase
+        $fileExtension = $request->file('file')->getClientOriginalExtension();
+        $fileName = Str::slug('File_'.$request->nama) . '.' . $fileExtension;
+
+        // Unggah file ke Google Drive
+        $filePath = $request->file('file')->storeAs('', $fileName, 'google');
+
+         // Simpan data ke database
+         Layanan_plagiasi::create([
+             'nama' => $request->nama,
+             'judul' => $request->judul,
+             'ket' => $request->ket,
+             'file' => $filePath,
+         ]);
+
+
+        return redirect('/admin/layanan-cekplagiasi')->with('success', 'Data berhasil disimpan.');
+    }
+
+
+
+    public function perbarui(Request $request, $id)
+    {
+        $request->validate([
+            'file' => 'nullable|file|mimes:pdf,doc,docx',
+        ]);
+
+        // Ambil data plagiasi berdasarkan ID
+        $plagiasi = Layanan_plagiasi::findOrFail($id);
+
+        // Jika ada file baru, hapus file lama dan upload yang baru
+        if ($request->hasFile('file')) {
+            // Hapus file lama dari Google Drive
+            Storage::disk('google')->delete($plagiasi->file);
+
+            // Buat nama file baru
+            $fileExtension = $request->file('file')->getClientOriginalExtension();
+            $fileName = Str::slug($plagiasi->nama) . '.' . $fileExtension;
+
+            // Upload file baru
+            $filePath = $request->file('file')->storeAs('', $fileName, 'google');
+
+            $plagiasi->update([
+                'nama' => $request->nama,
+                'judul' => $request->judul,
+                'ket' => $request->ket,
+                'file' => $filePath
+            ]);
+        }else{
+            $plagiasi->update([
+                'nama' => $request->nama,
+                'judul' => $request->judul,
+                'ket' => $request->ket,
+            ]);
+        }
+
+        return redirect('/admin/layanan-cekplagiasi')->with('success', 'Data berhasil diperbarui.');
+    }
+
+    public function destroy($id)
+    {
+        $plagiasi = Layanan_plagiasi::findOrFail($id);
+
+        // Hapus file dari Google Drive jika ada
+        if ($plagiasi->file) {
+            Storage::disk('google')->delete($plagiasi->file);
+        }
+
+        // Hapus data dari database
+        $plagiasi->delete();
+
+        return redirect('/admin/layanan-cekplagiasi')->with('success', 'Data berhasil dihapus!');
+    }
+
+
+
+
 
     public function cetak($id)
     {
@@ -594,21 +764,181 @@ _Wassalamu’alaikum warahmatullahi wabarakatuh._
 
         $pdf->setPaper('A4', 'portrait');
 
-        $namaFile = '' . 
-            ($plagiasi->mahasiswa_id === null 
-                ? $plagiasi->nama 
-                : $plagiasi->mahasiswa->nama) . 
+        $namaFile = '' .
+            ($plagiasi->mahasiswa_id === null
+                ? $plagiasi->nama
+                : $plagiasi->mahasiswa->nama) .
             ' - SKHCP Perpustakaan Ibrahimy.pdf';
 
         return $pdf->stream($namaFile);
     }
-    
-    public function bebaspustaka()
-    {
-        $plagiasi = Layanan_plagiasi::with('mahasiswa')->latest()->get();
 
-        return view('admin.Layanan.bebaspustaka.2021.bebaspustaka', compact('plagiasi'));
+    public function bebaspustaka(Request $request)
+    {
+        // default angkatan = tahun sekarang - 4
+        $defaultAngkatan = Carbon::now()->year - 4;
+
+        // ambil dari request atau pakai default
+        $angkatan = $request->angkatan ?? $defaultAngkatan;
+
+        // =========================
+        // QUERY DATA PLAGIASI
+        // =========================
+        $plagiasi = Layanan_plagiasi::with('mahasiswa')
+            ->when($angkatan != 'all', function ($query) use ($angkatan) {
+                $query->whereHas('mahasiswa', function ($q) use ($angkatan) {
+                    $q->where('angkatan', $angkatan);
+                });
+            })
+            ->latest()
+            ->get();
+
+        // =========================
+        // LIST ANGKATAN (UNTUK SELECT)
+        // =========================
+        $listAngkatan = Mahasiswa::select('angkatan')
+            ->whereNotNull('angkatan')
+            ->distinct()
+            ->orderBy('angkatan', 'desc')
+            ->pluck('angkatan');
+
+        // =========================
+        // STATISTIK MAHASISWA
+        // =========================
+        $mahasiswaQuery = Mahasiswa::query();
+
+        if ($angkatan != 'all') {
+            $mahasiswaQuery->where('angkatan', $angkatan);
+        }
+
+        $totalMahasiswa = $mahasiswaQuery->count();
+
+        // =========================
+        // RETURN VIEW
+        // =========================
+        return view('admin.Layanan.bebaspustaka.2021.bebaspustaka', compact(
+            'plagiasi',
+            'angkatan',
+            'listAngkatan',
+            'totalMahasiswa',
+            'defaultAngkatan'
+        ));
     }
+
+    public function export(Request $request)
+    {
+        // Ambil filter fakultas dari request
+        $fakultasFilter = $request->get('fakultas');
+
+        // Query dengan relasi mahasiswa -> programstudi
+        $query = Layanan_plagiasi::with('mahasiswa.programstudi')
+            ->where('ket', 'Terverifikasi');
+
+        if ($fakultasFilter) {
+            $query->whereHas('mahasiswa.programstudi', function ($q) use ($fakultasFilter) {
+                $q->where('fakultas', $fakultasFilter);
+            });
+        }
+
+        $plagiasi = $query->get();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Pemberkasan 2025');
+
+        // Header
+        $sheet->setCellValue('A1', 'No');
+        $sheet->setCellValue('B1', 'Nama Mahasiswa');
+        $sheet->setCellValue('C1', 'NIM');
+        $sheet->setCellValue('D1', 'Prodi');
+        $sheet->setCellValue('E1', 'Fakultas');
+        $sheet->setCellValue('F1', 'Judul Skripsi');
+
+        $sheet->getStyle('A1:F1')->applyFromArray([
+            'font' => ['bold' => true],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical'   => Alignment::VERTICAL_CENTER,
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                ],
+            ],
+            'fill' => [
+                'fillType'   => Fill::FILL_SOLID,
+                'startColor' => ['argb' => 'FFDDDDDD'],
+            ],
+        ]);
+
+        // Isi data
+        $row = 2;
+        $no = 1;
+        foreach ($plagiasi as $item) {
+            $mahasiswa   = $item->mahasiswa;
+            $programstudi = $mahasiswa?->programstudi;
+            $prodi       = $programstudi?->prodi ?? '-';
+            $fakultas    = $programstudi?->fakultas ?? '-';
+
+            $sheet->setCellValue('A'.$row, $no++);
+            $sheet->setCellValue('B'.$row, $mahasiswa->nama ?? '-');
+            $sheet->setCellValue('C'.$row, $mahasiswa->nim ?? '-');
+            $sheet->setCellValue('D'.$row, $prodi);
+            $sheet->setCellValue('E'.$row, $fakultas);
+            $sheet->setCellValue('F'.$row, $item->judul ?? '-');
+
+            $row++;
+        }
+
+        foreach (range('A', 'F') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        // Penamaan file, jika ada filter fakultas
+        $fileFakultas = $fakultasFilter ? '_'.str_replace(' ', '_', strtolower($fakultasFilter)) : '';
+        $fileName = 'pemberkasan_2025'.$fileFakultas.'.xlsx';
+
+        $writer = new Xlsx($spreadsheet);
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header("Content-Disposition: attachment;filename=\"{$fileName}\"");
+        header('Cache-Control: max-age=0');
+
+        $writer->save('php://output');
+        exit;
+    }
+
+
+    public function jumlah(Request $request)
+    {
+        // default sama seperti halaman utama
+        $defaultAngkatan = Carbon::now()->year - 4;
+        $angkatan = $request->angkatan ?? $defaultAngkatan;
+
+        $rekap = Layanan_plagiasi::where('ket', 'Terverifikasi')
+            ->whereHas('mahasiswa.programstudi')
+            ->with('mahasiswa.programstudi')
+            ->when($angkatan != 'all', function ($query) use ($angkatan) {
+                $query->whereHas('mahasiswa', function ($q) use ($angkatan) {
+                    $q->where('angkatan', $angkatan);
+                });
+            })
+            ->get()
+            ->groupBy(fn($item) => $item->mahasiswa->programstudi->fakultas ?? 'Tanpa Fakultas')
+            ->map(function ($groupByFakultas) {
+                return $groupByFakultas
+                    ->groupBy(fn($item) => $item->mahasiswa->programstudi->prodi ?? 'Tanpa Prodi')
+                    ->map(fn($groupByProdi) => $groupByProdi->count());
+            });
+
+        return view('admin.Layanan.bebaspustaka.2021.jumlah', compact(
+            'rekap',
+            'angkatan'
+        ));
+    }
+
+
+
 
     public function verifikasi($id)
     {
@@ -636,10 +966,10 @@ _Wassalamu’alaikum warahmatullahi wabarakatuh._
     {
 
         $plagiasi = Layanan_plagiasi::findOrFail($id);
-        
+
         // Nonaktifkan update timestamp sementara
         $plagiasi->timestamps = false;
-        
+
         $plagiasi->update([
             'ket' => 'Permohonan Terkirim',
         ]);
@@ -659,14 +989,14 @@ _Wassalamu’alaikum warahmatullahi wabarakatuh._
         CURLOPT_CUSTOMREQUEST => 'POST',
         CURLOPT_POSTFIELDS => array(
             'target'  => '081353669222',
-            'message' =>        
+            'message' =>
         'Assalamu’alaikum warahmatullahi wabarakatuh!
 
         Yth. Bpk. Muhammad Ali Ridla, M.Kom,
 
-        Mahasiswa atas nama ' . $request->nama . ' saat ini sedang menunggu verifikasi tanda tangan elektronik untuk _Surat Keterangan Bebas Pustaka_.
+        Mahasiswa calon lulusan '. $request->angkatan + 4 . ' atas nama ' . $request->nama . ' saat ini sedang menunggu verifikasi tanda tangan elektronik untuk _Surat Keterangan Bebas Pustaka_.
         Kami mohon kesediaan Anda untuk melakukan verifikasi melalui tautan berikut:
-        🌐 www.lib.ibrahimy.ac.id/layanan-ketbebaspustaka='.$request->id.'/verifikasi
+        🌐 https://layanan.lib.ibrahimy.ac.id/layanan-ketbebaspustaka='.$request->id.'/verifikasi
         Terima kasih atas perhatian dan kerja samanya.
 
         Wassalamu’alaikum warahmatullahi wabarakatuh.'
@@ -693,6 +1023,21 @@ _Wassalamu’alaikum warahmatullahi wabarakatuh._
 
         // Bersihkan nama dari karakter ilegal untuk nama file
         $namaFile = preg_replace('/[^A-Za-z0-9\- ]/', '', $plagiasi->mahasiswa->nama) . '_SKBP Perpustakaan Ibrahimy.pdf';
+
+        $pdf->setPaper('A4', 'potrait');
+        return $pdf->stream($namaFile);
+    }
+
+    public function cetak_per($id)
+    {
+        $plagiasi = Layanan_plagiasi::findOrFail($id);
+
+        $pdf = Pdf::loadView('admin.Layanan.bebaspustaka.2021.pernyataan', [
+            'plagiasi' => $plagiasi,
+        ]);
+
+        // Bersihkan nama dari karakter ilegal untuk nama file
+        $namaFile = preg_replace('/[^A-Za-z0-9\- ]/', '', $plagiasi->mahasiswa->nama) . '_LKP Perpustakaan Ibrahimy.pdf';
 
         $pdf->setPaper('A4', 'potrait');
         return $pdf->stream($namaFile);

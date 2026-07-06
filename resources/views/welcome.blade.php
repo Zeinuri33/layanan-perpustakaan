@@ -1,83 +1,293 @@
 @extends('layout.headerfooter')
 
 @section('konten')
+@php
+    // Ambil data total koleksi dari API
+    $api_url = 'https://opac.lib.ibrahimy.ac.id/api/statistik_api.php?token=lib180597';
+
+    function getApiData($url) {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+        $result = curl_exec($ch);
+        curl_close($ch);
+        return $result;
+    }
+
+    $api_response = getApiData($api_url);
+    if ($api_response !== false && $api_response !== null) {
+        $api_data = json_decode($api_response, true);
+        $total_biblio = $api_data['data']['total_biblio'] ?? 0;
+        $total_item   = $api_data['data']['total_item'] ?? 0;
+    } else {
+        $total_biblio = 0;
+        $total_item   = 0;
+    }
+
+    // Statistik per lokasi
+    $lokasi_list = ['PA', 'PI', 'FIK'];
+    $data_lokasi_item = [];
+    $total_all_item = 0;
+
+    foreach ($lokasi_list as $lok) {
+        $res = getApiData($api_url.'&lokasi='.$lok);
+        $json = json_decode($res, true);
+        $item = $json['data']['total_item'] ?? 0;
+        $data_lokasi_item[$lok] = $item;
+        $total_all_item += $item;
+    }
+    
+    
+$anggota_api = 'https://opac.lib.ibrahimy.ac.id/api/statistik_anggota.php?token=lib180597';
+$anggota_response = getApiData($anggota_api);
+
+if ($anggota_response !== false && $anggota_response !== null) {
+    $anggota_data = json_decode($anggota_response, true);
+    $total_member   = $anggota_data['data']['total_member'] ?? 0;
+    $active_member  = $anggota_data['data']['active_member'] ?? 0;
+} else {
+    $total_member  = 0;
+    $active_member = 0;
+}
+@endphp
 	<!--
 	=============================================
 		Hero Banner
 	==============================================
 	-->
-	<div class="hero-banner-eight pt-200 lg-pt-150 pb-225 xl-pb-150 lg-pb-150 md-pb-120 sm-pb-20 position-relative z-1">
+	<div class="hero-banner-eight pt-200 lg-pt-150 pb-225 xl-pb-150 lg-pb-150 md-pb-120 sm-pb-20 
+		position-relative z-1"
+		style="min-height:100vh; display:flex; align-items:center;">
+		
 		<div class="container position-relative">
 			<div class="row">
 				<div class="col-lg-6 col-md-8">
 					<h1 class="hero-heading text-white position-relative wow fadeInUp">Perpustakaan Ibrahimy</h1>
 					<div class="row">
-                        <div class="col-xl-11">
-                            <p class="text-xl text-white pt-25 lg-pt-20 pb-40 lg-pb-30 md-pb-20 wow fadeInUp" data-wow-delay="0.1s">Membangun intelektual paripurna menuju pemberdayaan ummat.</p>
-                        </div>
-                    </div>
+						<div class="col-xl-11">
+							<p class="text-xl text-white pt-25 lg-pt-20 pb-40 lg-pb-30 md-pb-20 wow fadeInUp" data-wow-delay="0.1s">
+								Membangun intelektual paripurna menuju pemberdayaan ummat.
+							</p>
+						</div>
+					</div>
 					<div class="d-lg-inline-flex align-items-center wow fadeInUp" data-wow-delay="0.2s">
 						<ul class="style-none d-flex flex-wrap align-items-center">
-                            <li class="me-3 mt-10"><a href="/sejarah" class="btn-twentyOne">Selengkapnya</a></li>
-                            <li class="mt-10"><a data-fancybox="" href="https://www.youtube.com/watch?v=WjNyz8a7kJs" class="btn-twentytwo">Tonton</a></li>
-                        </ul>
+							<li class="me-3 mt-10"><a href="/sejarah" class="btn-twentyOne">Selengkapnya</a></li>
+							<li class="mt-10"><a href="/libtour" class="btn-twentytwo">Jelajahi</a></li>
+						</ul>
 					</div>
 				</div>
 			</div>
 		</div>
+
 		<div class="media-wrapper wow fadeInUp">
-            <img src="assets/images/lazy.svg" data-src="assets/images/assets/menara.png" alt="" class="lazy-img w-100">
-            <img src="assets/images/assets/screen_26.png" alt="" class="shapes shape_01">
-            <img src="assets/images/assets/screen_27.png" alt="" class="shapes shape_02">
-        </div>
+			<img src="assets/images/assets/menara.png" alt="" class="w-100">
+			<img src="assets/images/assets/screen_26.png" alt="" class="shapes shape_01">
+			<img src="assets/images/assets/screen_27.png" alt="" class="shapes shape_02">
+		</div>
 	</div>
+
+
 	<!-- /.hero-banner-eight -->
 	<!--
 	=============================================
 	    Text Feature Six
 	==============================================
 	-->
-	<div class="text-feature-six position-relative mt-200 lg-mt-120">
+	<div class="text-feature-six position-relative mt-200 lg-mt-120"
+	style="min-height:100vh; display:flex; align-items:center;"></div>
 		<div class="container">
             <div class="position-relative pb-140 xl-pb-100 md-pb-60">
                 <div class="row justify-content-center">
                     <div class="col-lg-5">
                         <div class="title-two mb-30">
-                            <div class="upper-title">Keanggotaan</div>
-							<h2>Daftar Jadi Anggota Sekarang!</h2>
+                            {{-- <div class="upper-title">Keanggotaan</div> --}}
+							<h2>Statistik Keanggotaan</h2>
 						</div>
 						<!-- /.title-two -->
-                        <p class="text-lg mb-35 pe-xl-5 me-xl-4">di Perpustakaan Ibrahimy <br> PP. Salafiyah Syafi'iyah Sukorejo</p>
-                        <!-- <a href="contact.html" class="btn-thirteen tran3s me-5">Daftar</a> -->
+                        <p class="text-lg mb-35 pe-xl-5 me-xl-4">Informasi jumlah anggota perpustakaan serta anggota yang masih aktif.</p>
+                         <a href="https://opac.lib.ibrahimy.ac.id/" class="btn-thirteen tran3s me-5">Selengkapnya</a> 
                     </div>
                     <div class="col-lg-4 ms-auto mb-50">
                         <div class="ps-xl-5 ms-xxl-2 md-mt-60">
                             <div class="card-style-ten border-bottom mb-60 lg-mb-40">
-                                <h4 class="fw-bold">Mahasiswa Baru UNIB</h4>
+                                <h4 class="fw-bold">Total Anggota Terdaftar</h4>
                                 <!-- <p>Digital agency with top rated talented people provide quality.</p> -->
-                                <div class="main-count d-inline-block position-relative fw-bold">Gratis</div>
-                                <div>Menunjukkan KTM atau identitas lainnya.</div>
+                                <div class="main-count d-inline-block position-relative fw-bold"><span class="counter"><?php echo number_format($total_member); ?></span></div>
+                                <div>Semua anggota yang terdaftar dalam sistem</div>
                             </div>
                             <!-- /.card-style-ten -->
                             <div class="card-style-ten">
-                                <h4 class="fw-bold">Santri dan Umum</h4>
-                                <div class="main-count d-inline-block position-relative fw-bold"><span class="counter">20</span>k</div>
-                                <div>Diskon <span class="fw-bold">50%</span> untuk perpanjang dan cetak ulang.</div>
+                                <h4 class="fw-bold">Total Anggota Aktif</h4>
+                                <div class="main-count d-inline-block position-relative fw-bold"><span class="counter"><?php echo number_format($active_member); ?></span></div>
+                                <div>Anggota dengan status aktif saat ini.</div>
                             </div>
                             <!-- /.card-style-ten -->
                         </div>
                     </div>
                 </div>
                 <div class="media-wrapper">
-                    <img src="assets/images/lazy.svg" data-src="assets/images/assets/hand.png" alt="" class="lazy-img w-100">
-                    <img src="assets/images/lazy.svg" data-src="assets/images/assets/screen_14.png" alt="" class="lazy-img shapes screen_01">
-                </div>
-                <img src="assets/images/lazy.svg" data-src="assets/images/shape/shape_15.png" alt="" class="lazy-img shapes shape_01">
-                <img src="assets/images/lazy.svg" data-src="assets/images/shape/shape_16.svg" alt="" class="lazy-img shapes shape_02">
+					<img src="assets/images/assets/hand.png" alt="" class="w-100">
+					<img src="assets/images/assets/screen_14.png" alt="" class="shapes screen_01">
+				</div>
+
+				<img src="assets/images/shape/shape_15.png" alt="" class="shapes shape_01">
+				<img src="assets/images/shape/shape_16.svg" alt="" class="shapes shape_02">
             </div>
         </div>
 	</div>
 	<!-- /.text-feature-six -->
+
+	<!--
+	=============================================
+		Text Feature Two
+	==============================================
+	-->
+	<div class="text-feature-two position-relative pt-110 lg-pt-80 pb-110 lg-pb-80"
+		style="min-height:100vh; display:flex; align-items:center;">
+		<div class="container">
+			<div class="row align-items-center">
+				<div class="col-xl-6 col-lg-7">
+					<div class="title-one">
+						<h2 class="text-white">Statistik Koleksi</h2>
+                        <p class="text-lg mb-35 pe-xl-5 me-xl-4 text-white">Data koleksi perpustakaan yang terus diperbarui untuk mendukung pembelajaran dan penelitian.</p>
+
+					</div>
+					<!-- /.title-one -->
+				</div>
+				<div class="col-lg-5 ms-auto">
+					<div class="row g-4">
+						<div class="col-md-6">
+							<div style="background:#ffffff; padding:25px; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,0.06); position:relative; overflow:hidden;">
+								<div style="width:12px; height:70%; background:#007bff; position:absolute; left:0; top:15%; border-radius:0 10px 10px 0;"></div>
+								<div style="font-size:15px; font-weight: bold; color:#6c757d; margin-bottom:8px;">Total Eksemplar</div>
+								<div style="font-size:34px; font-weight:700; color:#007bff;">{{ number_format($total_item) }}</div>
+							</div>
+						</div>
+
+						<div class="col-md-6">
+							<div style="background:#ffffff; padding:25px; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,0.06); position:relative; overflow:hidden;">
+								<div style="width:12px; height:70%; background:#28a745; position:absolute; left:0; top:15%; border-radius:0 10px 10px 0;"></div>
+								<div style="font-size:15px; font-weight: bold; color:#6c757d; margin-bottom:8px;">Total Judul Koleksi</div>
+								<div style="font-size:34px; font-weight:700; color:#28a745;">{{ number_format($total_biblio) }}</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="row g-4 mt-15">
+				@foreach($data_lokasi_item as $lok => $jumlah)
+					@php
+						$color = [
+							'PA' => '#007bff',
+							'PI' => '#28a745',
+							'FIK' => '#ffc107'
+						][$lok];
+						$persen = $total_all_item > 0 ? round(($jumlah / $total_all_item) * 100, 1) : 0;
+					@endphp
+					<div class="col-md-4">
+						<div style="background:#ffffff; padding:25px; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,0.06); position:relative; overflow:hidden;">
+							<div style="width:12px; height:70%; background:{{ $color }}; position:absolute; left:0; top:15%; border-radius:0 10px 10px 0;"></div>
+							<div style="font-size:16px; color:#6c757d; margin-bottom:5px;">Lokasi: <strong>{{ $lok }}</strong></div>
+							<div style="font-size:34px; font-weight:700; color:{{ $color }};">{{ number_format($jumlah) }} Eksemplar</div>
+							<div style="margin-top:5px; font-size:14px;"><strong>{{ $persen }}%</strong> dari total koleksi</div>
+
+						</div>
+						{{-- <div style="background:#ffffff; padding:25px; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,0.06); border-left:10px solid {{ $color }};">
+							<div style="font-size:16px; color:#6c757d;">Lokasi: <strong>{{ $lok }}</strong></div>
+							<div style="font-size:30px; font-weight:700; color:{{ $color }};">{{ number_format($jumlah) }} Eksemplar</div>
+							<div style="margin-top:10px; font-size:14px;"><strong>{{ $persen }}%</strong> dari total koleksi</div>
+						</div> --}}
+					</div>
+				@endforeach
+			</div>
+		</div>
+		<img src="images/lazy.svg" data-src="images/shape/shape_07.svg" alt="" class="lazy-img shapes shape_01">
+		<img src="images/lazy.svg" data-src="images/shape/shape_08.svg" alt="" class="lazy-img shapes shape_02">
+	</div>
+	<!-- /.text-feature-two -->
+
+
+
+	<!--jumlah anggota-->
+<!--		<div class="block-feature-eight position-relative pt-130 lg-pt-80 pb-130 lg-pb-60">-->
+<!--		<div class="container">-->
+<!--<div class="container mt-5">-->
+<!--    <h4 class="mb-4 text-center">-->
+<!--        Statistik Keanggotaan-->
+<!--        <br>-->
+<!--        <small class="subtitle-section">-->
+<!--            Informasi jumlah anggota perpustakaan serta anggota yang masih aktif.-->
+<!--        </small>-->
+<!--    </h4>-->
+
+<!--    <div class="row g-4">-->
+
+        <!-- Card Total Anggota -->
+<!--        <div class="col-md-6">-->
+<!--            <div style="-->
+<!--                background:#ffffff;-->
+<!--                padding:25px;-->
+<!--                border-radius:16px;-->
+<!--                box-shadow:0 6px 20px rgba(0,0,0,0.06);-->
+<!--                position:relative;-->
+<!--                overflow:hidden;-->
+<!--            ">-->
+<!--                <div style="-->
+<!--                    width:12px;-->
+<!--                    height:70%;-->
+<!--                    background:#6f42c1;-->
+<!--                    position:absolute;-->
+<!--                    left:0;-->
+<!--                    top:15%;-->
+<!--                    border-radius:0 10px 10px 0;-->
+<!--                "></div>-->
+
+<!--                <div style="font-size:15px; color:#6c757d; margin-bottom:8px;">-->
+<!--                    Total Anggota Terdaftar-->
+<!--                </div>-->
+<!--                <div style="font-size:34px; font-weight:700; color:#6f42c1;">-->
+<!--                    <?php echo number_format($total_member); ?>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+
+        <!-- Card Total Anggota Aktif -->
+<!--        <div class="col-md-6">-->
+<!--            <div style="-->
+<!--                background:#ffffff;-->
+<!--                padding:25px;-->
+<!--                border-radius:16px;-->
+<!--                box-shadow:0 6px 20px rgba(0,0,0,0.06);-->
+<!--                position:relative;-->
+<!--                overflow:hidden;-->
+<!--            ">-->
+<!--                <div style="-->
+<!--                    width:12px;-->
+<!--                    height:70%;-->
+<!--                    background:#20c997;-->
+<!--                    position:absolute;-->
+<!--                    left:0;-->
+<!--                    top:15%;-->
+<!--                    border-radius:0 10px 10px 0;-->
+<!--                "></div>-->
+
+<!--                <div style="font-size:15px; color:#6c757d; margin-bottom:8px;">-->
+<!--                    Total Anggota Aktif-->
+<!--                </div>-->
+<!--                <div style="font-size:34px; font-weight:700; color:#20c997;">-->
+<!--                    <?php echo number_format($active_member); ?>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--    </div>-->
+<!--</div>-->
+<!--</div>-->
+<!--</div>-->
+<!--jumlah anggota-->
 	<!--
 	=============================================
 		BLock Feature Eight
@@ -121,7 +331,7 @@
 					</div>
 				</div>
 				<div class="section-btn md-mt-40">
-					<a href="/administrasi" class="btn-thirteen tran3">Selengkapnya</a>
+					<a href="http://digilib.ibrahimy.ac.id/" class="btn-thirteen tran3">Selengkapnya</a>
 				</div>
 				<!-- /.section-subheading -->
 			</div>
@@ -159,12 +369,12 @@
 												<p class="mb-50">L:II Masjid Jami' Ibrahimy, PP. Salafiyah Syafi'iyah Sukorejo Situbondo</p>
 												<h6>Sabtu-Rabu</h6>
 												<ul class="style-none pt-20 pb-30">
-													<li>13.00 - 16.30</li>
+													<li>08.00 - 16.30</li>
 													<li>20.00 - 23.00</li>
 												</ul>
 												<h6>Kamis</h6>
 												<ul class="style-none pt-20 pb-30">
-													<li>13.00 - 16.30</li>
+													<li>08.00 - 16.30</li>
 												</ul>
 												<h6>Jum'at</h6>
 												<ul class="style-none pt-20 pb-30">
@@ -193,12 +403,12 @@
 												<p class="mb-50">Area Pondok Putri Pusat, PP. Salafiyah Syafi'iyah Sukorejo Situbondo</p>
 												<h6>Sabtu-Rabu</h6>
 												<ul class="style-none pt-20 pb-30">
-													<li>13.00 - 16.30</li>
+													<li>08.00 - 16.30</li>
 													<li>20.00 - 23.00</li>
 												</ul>
 												<h6>Kamis</h6>
 												<ul class="style-none pt-20 pb-30">
-													<li>13.00 - 16.30</li>
+													<li>08.00 - 16.30</li>
 												</ul>
 												<h6>Jum'at</h6>
 												<ul class="style-none pt-20 pb-30">
@@ -251,6 +461,64 @@
 		<img src="assets/images/lazy.svg" data-src="assets/images/shape/shape_06.svg" alt="" class="lazy-img shapes shape_02">
 	</div>
 	<!-- /.faq-section-two -->
+
+{{-- <!-- Statistik Koleksi -->
+<div class="container mt-5">
+    <h4 class="mb-4 text-center">
+        Statistik Koleksi Perpustakaan
+        <br>
+        <small class="subtitle-section">Data koleksi perpustakaan yang terus diperbarui untuk mendukung pembelajaran dan penelitian.</small>
+    </h4>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div style="background:#ffffff; padding:25px; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,0.06); position:relative; overflow:hidden;">
+                <div style="width:12px; height:70%; background:#007bff; position:absolute; left:0; top:15%; border-radius:0 10px 10px 0;"></div>
+                <div style="font-size:15px; color:#6c757d; margin-bottom:8px;">Total Eksemplar</div>
+                <div style="font-size:34px; font-weight:700; color:#007bff;">{{ number_format($total_item) }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div style="background:#ffffff; padding:25px; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,0.06); position:relative; overflow:hidden;">
+                <div style="width:12px; height:70%; background:#28a745; position:absolute; left:0; top:15%; border-radius:0 10px 10px 0;"></div>
+                <div style="font-size:15px; color:#6c757d; margin-bottom:8px;">Total Judul Koleksi</div>
+                <div style="font-size:34px; font-weight:700; color:#28a745;">{{ number_format($total_biblio) }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistik Berdasarkan Lokasi -->
+<div class="container mt-5">
+    <h4 class="mb-4 text-center">
+        Statistik Per Lokasi
+        <br>
+        <small class="subtitle-section">Distribusi eksemplar berdasarkan lokasi koleksi.</small>
+    </h4>
+
+    <div class="row g-4">
+        @foreach($data_lokasi_item as $lok => $jumlah)
+            @php
+                $color = [
+                    'PA' => '#007bff',
+                    'PI' => '#28a745',
+                    'FIK' => '#ffc107'
+                ][$lok];
+                $persen = $total_all_item > 0 ? round(($jumlah / $total_all_item) * 100, 1) : 0;
+            @endphp
+            <div class="col-md-4">
+                <div style="background:#ffffff; padding:25px; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,0.06); border-left:10px solid {{ $color }};">
+                    <div style="font-size:16px; color:#6c757d;">Lokasi: <strong>{{ $lok }}</strong></div>
+                    <div style="font-size:30px; font-weight:700; color:{{ $color }};">{{ number_format($jumlah) }} Eksemplar</div>
+                    <div style="margin-top:10px; font-size:14px;"><strong>{{ $persen }}%</strong> dari total koleksi</div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+</div>
+ --}}
+
 	<!--
 	=====================================================
 		BLock Feature Three

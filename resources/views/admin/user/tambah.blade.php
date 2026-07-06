@@ -45,7 +45,7 @@
                             <i class="ki-outline ki-pencil fs-7">
                             </i>
                             <!--begin::Inputs-->
-                            <input type="file" name="foto" id="foto" value="blank.png" accept=".png, .jpg, .jpeg" required autocomplete="foto"/>
+                            <input type="file" name="foto" id="foto" value="blank.png" accept=".png, .jpg, .jpeg" autocomplete="foto"/>
                             <input type="hidden" name="avatar_remove" />
                             <!--end::Inputs-->
                         </label>
@@ -108,9 +108,11 @@
                     <!--begin::Input-->
                     <select class="form-select" name="tempat" data-control="select2" data-hide-search="true" data-placeholder="Pilih Tempat Khidmah">
                         <option></option>
-                        @foreach ($gedung as $lokasi)
-                        <option value="{{ $lokasi->gedung }}">{{ $lokasi->gedung }}</option>
-                        @endforeach                        
+                        <option value="Putra">Perpustakaan Pusat Putra</option>
+                        <option value="Putri">Perpustakaan Pusat Putri</option>
+                        <option value="FIK">Perpustakaan Fakultas Ilmu Kesehatan</option>
+                        <option value="FSEI">Perpustakaan Fakultas Syariah dan Ekonomi Islam</option>
+                                              
                     </select>                    
                     <!--end::Input-->
                 </div>

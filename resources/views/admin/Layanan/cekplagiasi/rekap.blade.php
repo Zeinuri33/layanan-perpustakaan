@@ -63,8 +63,19 @@
                     <div class="card-header border-0 pt-6">
                         <!--begin::Card title-->
                         <h3 class="card-title align-items-start flex-column">
-                            <span class="card-label fw-bold text-gray-900">Klasemen Tingkat Plagiasi Per-Program Studi</span>
-                            <span class="text-gray-500 mt-1 fw-semibold fs-6">Mahasiswa Semester Akhir Angkatan 2021 Universitas Ibrahimy</span>
+                            <span class="card-label fw-bold text-gray-900">
+                                Klasemen Tingkat Plagiasi Per-Program Studi
+                            </span>
+
+                            <span class="text-gray-500 mt-1 fw-semibold fs-6">
+                                Mahasiswa Calon Lulusan 
+                                @if($angkatan != 'all')
+                                    {{ $angkatan + 4 }}
+                                @else
+                                    Semua Calon Lulusan
+                                @endif
+                                Universitas Ibrahimy
+                            </span>
                         </h3>
                         <!--end::Card title-->
                         <!--begin::Card toolbar-->

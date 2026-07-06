@@ -4,19 +4,13 @@
         <!--begin::Copyright-->
         <div class="text-gray-900 order-2 order-md-1">
             <span class="text-muted fw-semibold me-1">2024&copy;</span>
-            <a href="#" target="_blank" class="text-gray-800 text-hover-primary">Zeinuri x Yogy</a>
+            <a href="#" target="_blank" class="text-gray-800 text-hover-primary">Zeinuri</a>
         </div>
         <!--end::Copyright-->
         <!--begin::Menu-->
         <ul class="menu menu-gray-600 menu-hover-primary fw-semibold order-1">
             <li class="menu-item">
-                <a href="#" target="_blank" class="menu-link px-2">Tentang</a>
-            </li>
-            <li class="menu-item">
-                <a href="#" target="_blank" class="menu-link px-2">Dukungan</a>
-            </li>
-            <li class="menu-item">
-                <a href="#" target="_blank" class="menu-link px-2">Tawaran</a>
+                <a class="menu-link px-2">Tim IT Perpustakaan Ibrahimy</a>
             </li>
         </ul>
         <!--end::Menu-->

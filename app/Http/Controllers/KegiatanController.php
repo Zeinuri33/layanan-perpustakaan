@@ -89,4 +89,92 @@ class KegiatanController extends Controller
         return view('keg', compact('events'));
     }
 
+    public function absen_kegiatan($id)
+    {
+        $kegiatan = Kegiatan::findOrFail($id);
+
+        return view('admin.kegiatan.absen');
+    }
+
+    public function absen(Request $request, $kegiatan_id)
+    {
+        $request->validate([
+            'nim' => 'required'
+        ]);
+
+        $nim = $request->nim;
+
+        // Panggil API OPAC
+        $url = "https://opac.lib.ibrahimy.ac.id/api/MahasiswaApiController.php";
+        $response = Http::get($url, [
+            'nim' => $nim,
+            'token' => 'lib180597'
+        ]);
+
+        if (!$response->ok()) {
+            return back()->with('error', 'Gagal terhubung server OPAC.');
+        }
+
+        $data = $response->json();
+
+        // Cek apakah data valid
+        if (!$data || !isset($data['nama'])) {
+            return back()->with('error', 'NIM tidak ditemukan di OPAC.');
+        }
+
+        // Simpan ke tabel absen
+        AbsenKegiatan::create([
+            'nim' => $nim,
+            'nama' => $data['nama'],
+            'kegiatan_id' => $kegiatan_id,
+        ]);
+
+        return back()->with('success', "Absensi berhasil untuk {$data['nama']}");
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

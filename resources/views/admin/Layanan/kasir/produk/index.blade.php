@@ -43,7 +43,7 @@
 							<!--begin::Search-->
 							<div class="d-flex align-items-center position-relative my-1">
 								<i class="ki-outline ki-magnifier fs-3 position-absolute ms-4"></i>
-								<input type="text" data-kt-ecommerce-category-filter="search" class="form-control w-350px ps-12" placeholder="Cari Produk" />
+								<input type="text" data-kt-ecommerce-category-filter="search" class="form-control w-250px ps-12" placeholder="Cari Produk" />
 							</div>
 							<!--end::Search-->
 						</div>
@@ -139,6 +139,8 @@
 		<!--end::Content-->
     </div>
 </div>
+
+@include('layout.footer')
 
 <!--begin::Javascript-->
 <script>var hostUrl = "assets/";</script>

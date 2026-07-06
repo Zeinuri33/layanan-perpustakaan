@@ -32,7 +32,6 @@
 					<!--end::Breadcrumb-->
 				</div>
 				<!--end::Page title-->
-                @include('layout.preview')
 			</div>
 			<!--end::Toolbar container-->
 		</div>

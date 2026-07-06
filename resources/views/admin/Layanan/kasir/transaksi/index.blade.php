@@ -47,18 +47,19 @@
 						<div class="card-toolbar">
 							<!--begin::Add customer-->
                             <form id="filterForm" method="GET" action="{{ route('kasir-transaksi.index') }}" class="row gx-3 my-2">
-                                <div class="col-md-3">
+                                <div class="col-md-3 my-1">
                                     <select name="kasir" class="form-select form-select-sm" data-control="select2" data-hide-search="true">
                                         <option value="">Semua Kasir</option>
                                         <option value="Putra" {{ request('kasir') == 'Putra' ? 'selected' : '' }}>Putra</option>
                                         <option value="Putri" {{ request('kasir') == 'Putri' ? 'selected' : '' }}>Putri</option>
                                         <option value="FIK" {{ request('kasir') == 'FIK' ? 'selected' : '' }}>FIK</option>
+                                        <option value="FSEI" {{ request('kasir') == 'FSEI' ? 'selected' : '' }}>FSEI</option>
                                     </select>
                                 </div>
-                                <div class="col-md-2">
-                                    <input type="date" name="tanggal" id="filterTanggal" value="{{ request('tanggal') }}" class="form-control form-control-sm">
+                                <div class="col-md-2 my-1">
+                                    <input type="date" name="tanggal" id="filterTanggal" placeholder="tanggal" value="{{ request('tanggal') }}" class="form-control form-control-sm">
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-3 my-1">
                                     <select name="bulan" id="filterBulan" class="form-control form-control-sm" data-control="select2" data-hide-search="true">
                                         <option value="">Pilih Bulan</option>
                                         @for ($i = 1; $i <= 12; $i++)
@@ -68,7 +69,7 @@
                                         @endfor
                                     </select>           
                                 </div>
-                                <div class="col-md-2">
+                                <div class="col-md-2 my-1">
                                     <select name="tahun" id="filterTahun" class="form-control form-control-sm" data-control="select2" data-hide-search="true">
                                         <option value="">Pilih Tahun</option>
                                         @for ($y = now()->year; $y >= 2020; $y--)
@@ -76,7 +77,7 @@
                                         @endfor
                                     </select>
                                 </div>
-                                <div class="col-md-2">
+                                <div class="col-md-2 my-1">
                                     <button class="btn btn-success btn-sm" type="submit">Filter</button>
                                 </div>
                             </form>
@@ -111,7 +112,13 @@
                                             <td class="ps-4">
 										        <div class="badge py-3 px-4 fs-7 badge-light-primary">{{ Carbon\Carbon::parse($item->created_at)->isoFormat('dddd, D MMMM Y') }}</div>
                                             </td>
-                                            <td>{{ str_pad($item->id, 4, '0', STR_PAD_LEFT) }}</td>
+                                            <td>{{ str_pad($item->id, 4, '0', STR_PAD_LEFT) }}
+                                                <span class="badge 
+                                                    {{ $item->kasir == 'Putra' ? 'badge-light-primary' : 
+                                                    ($item->kasir == 'Putri' ? 'badge-light-danger' : 'badge-light-danger') }}">
+                                                    {{ $item->kasir == 'Putra' ? 'Pa' : ($item->kasir == 'Putri' ? 'Pi' : 'FIK') }}
+                                                </span>
+                                            </td>
                                             <td>
                                                 <div class="badge py-3 px-4 fs-7 badge-light-warning">
                                                     Rp. {{ number_format($item->total_harga, 0, ',', '.') }}
@@ -190,5 +197,7 @@
     <!--end::Vendadmin/ors Javascript-->
     <!--begin::Cuadmin/stom Javascript(used for this page only)-->
     <script src="admin/assets/js/custom/apps/ecommerce/catalog/products.js"></script>
+
+@include('layout.footer')
 
 @endsection

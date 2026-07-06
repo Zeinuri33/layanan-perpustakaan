@@ -284,7 +284,7 @@
                     <table style="width: 100%; text-align: left;">
                         <tr>
                             @if($plagiasi->ket == "Terverifikasi")
-                            <td>{!! DNS2D::getBarcodeHTML("www.lib.ibrahimy.ac.id/ketbebaspustaka=$plagiasi->id", 'QRCODE', 2, 2) !!}</td>                            <td style="text-align: left; vertical-align: middle;">
+                            <td>{!! DNS2D::getBarcodeHTML("www.lib.ibrahimy.ac.id/ketbebaspustaka=$plagiasi->id", 'QRCODE', 3, 3) !!}</td>                            <td style="text-align: left; vertical-align: middle;">
                                 <img src="ibrahimy/ttdelektronik.png" alt="TTD" style="width: 60%; height: auto; margin-left: 10px;">
                             </td>
                             @else

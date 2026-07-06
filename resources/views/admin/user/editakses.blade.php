@@ -59,22 +59,36 @@
 							<!--begin::Summary-->
 							<!--begin::User Info-->
 							<div class="d-flex flex-center flex-column py-5">
-								<!--begin::Avatar-->
-								<div class="symbol symbol-100px symbol-circle mb-7">
-									<img src="{{ asset('/storage/foto/' . $user->foto) }}" alt="image" />
-								</div>
-								<!--end::Avatar-->
-								<!--begin::Name-->
-								<div class="fs-3 text-gray-800 fw-bold mb-3">{{ $user->name }}</div>
-								<!--end::Name-->
-								<!--begin::Position-->
-								<div class="mb-9">
-									<!--begin::Badge-->
-									<div class="badge badge-lg badge-light-primary d-inline">{{ $user->username }}</div>
-									<!--begin::Badge-->
-								</div>
-								<!--end::Position-->
-							</div>
+                                <!--begin::Avatar-->
+                                <div class="symbol symbol-100px symbol-circle mb-7">
+                                    @if ($user->foto)
+                                        <img src="{{ asset('/storage/foto/' . $user->foto) }}" alt="image" />
+                                    @else
+                                        @php
+                                            $inisial = collect(explode(' ', $user->name))
+                                                        ->map(fn($word) => strtoupper(substr($word, 0, 1)))
+                                                        ->take(2)
+                                                        ->implode('');
+                                        @endphp
+                                        <div class="symbol-label fs-2 fw-bold bg-light-primary text-primary">
+                                            {{ $inisial }}
+                                        </div>
+                                    @endif
+                                </div>
+                                <!--end::Avatar-->
+
+                                <!--begin::Name-->
+                                <div class="fs-3 text-gray-800 fw-bold mb-3">{{ $user->name }}</div>
+                                <!--end::Name-->
+
+                                <!--begin::Position-->
+                                <div class="mb-9">
+                                    <div class="badge badge-lg badge-light-primary d-inline">
+                                        {{ $user->username }}
+                                    </div>
+                                </div>
+                                <!--end::Position-->
+                            </div>
 							<!--end::User Info-->
 							<!--end::Summary-->
 							<!--begin::Details toggle-->

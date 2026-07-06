@@ -107,12 +107,12 @@
                     <!--end::Label-->
                     <!--begin::Input-->
                     <select class="form-select" name="tempat" data-control="select2" data-hide-search="true" data-placeholder="Pilih Tempat Khidmah">
-                        @foreach ($gedung as $lokasi)
-                            <option value="{{ $lokasi->gedung }}" {{ $lokasi->gedung == $item->tempat ? 'selected' : '' }}>
-                                {{ $lokasi->gedung }}
-                            </option>
-                        @endforeach                        
-                    </select>              
+                        <option></option>
+                        <option value="Putra" {{ $item->tempat == 'Putra' ? 'selected' : '' }}>Perpustakaan Pusat Putra</option>
+                        <option value="Putri" {{ $item->tempat == 'Putri' ? 'selected' : '' }}>Perpustakaan Pusat Putri</option>
+                        <option value="FIK" {{ $item->tempat == 'FIK' ? 'selected' : '' }}>Perpustakaan Fakultas Ilmu Kesehatan</option>
+                        <option value="FSEI" {{ $item->tempat == 'FSEI' ? 'selected' : '' }}>Perpustakaan Fakultas Syariah dan Ekonomi Islam</option>
+                    </select>                 
                     <!--end::Input-->
                 </div>
                 <!--end::Input group-->

@@ -32,7 +32,6 @@
 					<!--end::Breadcrumb-->
 				</div>
 				<!--end::Page title-->
-                @include('layout.preview')
 			</div>
 			<!--end::Toolbar container-->
 		</div>
@@ -83,7 +82,7 @@
                                     <th class="min-w-125px">Pengguna</th>
                                     <th class="min-w-125px">IDStaff</th>
                                     <th class="min-w-125px">Username</th>
-                                    <th class="min-w-125px">Ruang</th>
+                                    <th></th>
                                     <th class="min-w-125px">Bergabung</th>
                                     <th class="text-end min-w-100px rounded-end pe-4">Opsi</th>
                                 </tr>
@@ -95,23 +94,36 @@
                                     <td class="d-flex align-items-center">
                                         <!--begin:: Avatar -->
                                         <div class="symbol symbol-circle symbol-50px overflow-hidden me-3">
-                                            <div class="symbol-label">
-                                                <img src="{{ asset('/storage/foto/' . $item->foto) }}" alt="{{ $item->name }}" class="w-100" />
-                                            </div>
+                                            @if ($item->foto)
+                                                <div class="symbol-label">
+                                                    <img src="{{ asset('/storage/foto/' . $item->foto) }}" alt="{{ $item->name }}" class="w-100" />
+                                                </div>
+                                            @else
+                                                @php
+                                                    $inisial = collect(explode(' ', $item->name))
+                                                                ->map(fn($word) => strtoupper(substr($word, 0, 1)))
+                                                                ->take(2)
+                                                                ->implode('');
+                                                @endphp
+                                                <div class="symbol-label bg-light-primary text-primary fw-bold">
+                                                    {{ $inisial }}
+                                                </div>
+                                            @endif
                                         </div>
                                         <!--end::Avatar-->
+
                                         <!--begin::User details-->
                                         <div class="d-flex flex-column">
                                             <div class="text-gray-800 mb-1">{{ $item->name }}</div>
                                             <span>{{ $item->jabatan }}</span>
                                         </div>
-                                        <!--begin::User details-->
+                                        <!--end::User details-->
                                     </td>
                                     <td>{{ $item->idstaf }}</td>
                                     <td>
                                         <div class="badge py-3 px-4 fs-7 badge-light fw-bold">{{ $item->username }}</div>
                                     </td>
-                                    <td>{{ $item->tempat }}</td>
+                                    <td></td>
                                     <td>{{ Carbon\Carbon::parse($item->created_at)->isoFormat('D MMMM Y') }}</td>
                                     <td class="text-end">
                                         <a class="btn btn-sm btn-light btn-flex btn-center btn-sm" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">Opsi

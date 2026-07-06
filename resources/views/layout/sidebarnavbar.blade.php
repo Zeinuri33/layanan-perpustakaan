@@ -3,16 +3,14 @@
 	<!--begin::Head-->
 	<head>
 <base href="../" />
-		<title>Admin Website - Perpustakaan Ibrahimy</title>
+		<title>Layanan - Perpustakaan Ibrahimy</title>
 		<meta charset="utf-8" />
-		<meta name="description" content="Admin Website Perpustakaan Ibrahimy hanya dapat diakses oleh pengelola dan staff yang diberi izin oleh pengelola" />
-		<meta name="keywords" content="Admin Website Perpustakaan Ibrahimy hanya dapat diakses oleh pengelola dan staff yang diberi izin oleh pengelola" />
+		<meta name="description" content="Aplikasi Layanan Perpustakaan Ibrahimy hanya dapat diakses oleh pengelola dan staff yang diberi izin oleh pengelola" />
+		<meta name="keywords" content="Aplikasi Layanan Perpustakaan Ibrahimy hanya dapat diakses oleh pengelola dan staff yang diberi izin oleh pengelola" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta property="og:locale" content="en_US" />
 		<meta property="og:type" content="article" />
-		<meta property="og:title" content="Admin Website - Perpustakaan Ibrahimy" />
-		<meta property="og:url" content="https://keenthemes.com/metronic" />
-		<meta property="og:site_name" content="Metronic by Keenthemes" />
+		<meta property="og:title" content="Aplikasi Layanan - Perpustakaan Ibrahimy" />
 
 		<link rel="canonical" href="http://preview.keenthemes.comlayouts/light-sidebar.html" />
 		<link rel="shortcut icon" href="admin/assets/media/logos/logo perpus icon.png" />
@@ -85,7 +83,7 @@
 									<div data-kt-menu-trigger="{default: 'click', lg: 'hover'}" data-kt-menu-placement="bottom-start" class="menu-item menu-here-bg menu-lg-down-accordion me-0 me-lg-2">
 										<!--begin:Menu link-->
 										<span class="menu-link">
-											<span class="menu-title">Sistem Manajemen Website Perpustakaan Ibrahimy</span>
+											<span class="menu-title">Sistem Layanan Perpustakaan Ibrahimy</span>
 										</span>
 										<!--end:Menu link-->
 									</div>
@@ -101,7 +99,7 @@
                                     @php
                                         $hari = Carbon\Carbon::now()->isoFormat('dddd, D MMMM Y');
                                     @endphp
-                                    <span class="badge py-3 px-4 fs-7 badge-light-primary">
+                                    <span class="badge py-3 px-4 fs-7 badge-light-primary d-none d-md-inline-flex">
 										<span class="bullet bullet-dot bg-primary h-6px w-6px animation-blink me-2"></span>
 										<label class="">{{ $hari }} - </label>
                                         <label id="clock" class="ms-2"></label>
@@ -155,26 +153,64 @@
 								<!--begin::User menu-->
 								<div class="app-navbar-item ms-1 ms-md-4" id="kt_header_user_menu_toggle">
 									<!--begin::Menu wrapper-->
-									<div class="cursor-pointer symbol symbol-35px" data-kt-menu-trigger="{default: 'click', lg: 'hover'}" data-kt-menu-attach="parent" data-kt-menu-placement="bottom-end">
-										<img src="storage/foto/{{ auth()->user()->foto }}" class="rounded-3" alt="user" />
+									<div class="cursor-pointer symbol symbol-35px"
+										data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
+										data-kt-menu-attach="parent"
+										data-kt-menu-placement="bottom-end">
+
+										@if (auth()->user()->foto)
+											<img src="{{ asset('storage/foto/' . auth()->user()->foto) }}"
+												class="rounded-3"
+												alt="user" />
+										@else
+											@php
+												$inisial = collect(explode(' ', auth()->user()->name))
+															->map(fn($word) => strtoupper(substr($word, 0, 1)))
+															->take(2)
+															->implode('');
+											@endphp
+
+											<div class="symbol-label fs-6 fw-bold bg-light-primary text-primary rounded-3">
+												{{ $inisial }}
+											</div>
+										@endif
+
 									</div>
 									<!--begin::User account menu-->
 									<div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-800 menu-state-bg menu-state-color fw-semibold py-4 fs-6 w-275px" data-kt-menu="true">
 										<!--begin::Menu item-->
 										<div class="menu-item px-3">
 											<div class="menu-content d-flex align-items-center px-3">
-												<!--begin::Avatar-->
+												@php
+													$user = auth()->user();
+
+													// ambil inisial (contoh: Ahmad Zeinuri → AZ)
+													$nameParts = explode(' ', $user->name);
+													$initials = strtoupper(
+														substr($nameParts[0], 0, 1) .
+														(isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : '')
+													);
+												@endphp
+
 												<div class="symbol symbol-50px me-5">
-													<img alt="Logo" src="storage/foto/{{ auth()->user()->foto }}" />
+													@if($user->foto)
+														<img alt="Foto" src="{{ asset('storage/foto/' . $user->foto) }}" />
+													@else
+														<div class="symbol-label bg-light-primary text-primary fw-bold fs-3">
+															{{ $initials }}
+														</div>
+													@endif
 												</div>
-												<!--end::Avatar-->
-												<!--begin::Username-->
+
 												<div class="d-flex flex-column">
-													<div class="fw-bold d-flex align-items-center fs-5">{{ auth()->user()->name }}
-													<span class="badge badge-light-success fw-bold fs-8 px-2 py-1 ms-2">AKtif</span></div>
-													<a href="#" class="fw-semibold text-muted text-hover-primary fs-7">{{ auth()->user()->idstaf }}</a>
+													<div class="fw-bold d-flex align-items-center fs-5">
+														{{ $user->name }}
+														<span class="badge badge-light-success fw-bold fs-8 px-2 py-1 ms-2">Aktif</span>
+													</div>
+													<a href="#" class="fw-semibold text-muted text-hover-primary fs-7">
+														{{ $user->idstaf }}
+													</a>
 												</div>
-												<!--end::Username-->
 											</div>
 										</div>
 										<!--end::Menu item-->
@@ -269,505 +305,180 @@
 											<!--end:Menu content-->
 										</div>
 										@php
-											// Menu Website
-											$websiteMenuItems = [
-												['permission' => 'berita-lihat', 'route' => 'admin/berita', 'title' => 'Berita'],
-												['permission' => 'resource-lihat', 'route' => 'admin/resource', 'title' => 'ResourceGuide'],
-												['permission' => 'kegiatan-lihat', 'route' => 'admin/kegiatan', 'title' => 'Kegiatan'],
-												['permission' => 'buletin-lihat', 'route' => 'admin/buletin', 'title' => 'Buletin'],
-											];
 
-											// Menu Koleksi
-											$koleksiMenuItems = [
-												['permission' => 'koleksi galeri-lihat', 'route' => 'admin/koleksi-galeri', 'title' => 'Galeri'],
-												['permission' => 'koleksi arsip-lihat', 'route' => 'admin/koleksi-arsip', 'title' => 'Arsip'],
-												['permission' => 'koleksi museum-lihat', 'route' => 'admin/koleksi-museum', 'title' => 'Museum'],
-											];
+                                            //belum kartu
+                                            $belumKartu = \App\Models\Layanan\Layanan_kartu::where(function ($q) {
+                                                $q->where('ket', '!=', 'Selesai')
+                                                ->orWhereNull('ket');
+                                            })->count();
 
-											// Menu Aset
-											$asetMenuItems = [
-												['permission' => 'aset-lihat', 'route' => ['admin/aset', 'admin/aset-tambah', 'admin/aset-detail(*)'], 'title' => 'Data Aset'],
-												['permission' => 'lokasi aset-lihat', 'route' => 'admin/aset-lokasi', 'title' => 'Ruang'],
-												['permission' => 'gedung aset-lihat', 'route' => 'admin/aset-gedung', 'title' => 'Gedung'],
-												['permission' => 'kategori aset-lihat', 'route' => 'admin/aset-kategori', 'title' => 'Kategori'],
-												['permission' => 'sumber aset-lihat', 'route' => 'admin/aset-sumber', 'title' => 'SumberDana'],
-												['permission' => 'aset-rekap pemeliharaan', 'route' => 'admin/aset-pemeliharaan', 'title' => 'Pemeliharaan'],
-											];
+                                            //Belum plagiasi
+                                            // Tugas Akhir
+                                            $belumPlagiasiTA = \App\Models\Layanan\Layanan_plagiasi::with('riwayatPlagiasi')
+                                                ->get()
+                                                ->filter(function ($item) {
+                                                    return $item->riwayatPlagiasi->count() < $item->update_count;
+                                                })
+                                                ->count();
 
-											// Menu Layanan dengan submenu
+                                            // Non Tugas Akhir
+                                            $belumPlagiasiNonTA = \App\Models\Layanan\Layanan_plagiasinonta::whereNull('persentase')
+                                                ->count();
+
+                                            // Total
+                                            $belumPlagiasi = $belumPlagiasiTA + $belumPlagiasiNonTA;
+
+
+                                            //belum bebas pustaka
+                                            $belumBebasPustaka = \App\Models\Layanan\Layanan_plagiasi::where('ket', 'Permohonan Terkirim')->count();
+
+
 											$layananMenuItems = [
 												[
-													'permission' => ['layanan kartu-lihat', 'layanan kartu-putra', 'layanan kartu-putri'],
-													'route' => ['admin/layanan-kartu', 'admin/layanan-kartu(Putra)', 'admin/layanan-kartu(Putri)', 'admin/layanan-kartu=Putra*', 'admin/layanan-kartu=Putri*'],
-													'title' => 'Kartu Anggota',
-													'sub' => [
-														['permission' => 'layanan kartu-lihat', 'route' => 'admin/layanan-kartu', 'title' => 'Semua'],
-														['permission' => 'layanan kartu-putra', 'route' => ['admin/layanan-kartu(Putra)', 'admin/layanan-kartu=Putra*'], 'title' => 'Putra'],
-														['permission' => 'layanan kartu-putri', 'route' => ['admin/layanan-kartu(Putri)', 'admin/layanan-kartu=Putri*'], 'title' => 'Putri'],
-													],
-												],
-												[
-													'permission' => ['layanan bebas pustaka-lihat', 'layanan bebas pustaka-angkatan 2020'],
-													'route' => ['admin/layanan-bebaspustaka', 'admin/layanan-ketbebaspustaka', 'admin/layanan-bebaspustaka(*)=edit'],
-													'title' => 'Bebas Pustaka',
-													'sub' => [
-														['permission' => 'layanan bebas pustaka-lihat', 'route' => 'admin/layanan-ketbebaspustaka', 'title' => 'Angkatan 2021+'],
-														['permission' => 'layanan bebas pustaka-angkatan 2020', 'route' => ['admin/layanan-bebaspustaka', 'admin/layanan-bebaspustaka(*)=edit'], 'title' => 'Angkatan 2020'],
-													],
-												],
-												[
-													'permission' => 'layanan cekplagiasi-lihat',
-													'route' => ['admin/layanan-cekplagiasi', 'admin/layanan-cekplagiasi=tambah', 'admin/layanan-cekplagiasi=rekap', 'admin/layanan-cekplagiasi-*=edit'],
-													'title' => 'Cek Plagiasi',
-													'sub' => [],
-												],
-												[
+													'icon' => 'ki-outline ki-cheque',
 													'permission' => ['kasir produk-lihat', 'kasir transaksi-lihat', 'kasir transaksi-laporan'],
 													'route' => ['admin/kasir-produk', 'admin/kasir-transaksi', 'admin/kasir-laporan'],
 													'title' => 'Kasir',
 													'sub' => [
-														['permission' => 'kasir transaksi-lihat', 'route' => 'admin/kasir-transaksi', 'title' => 'Transaksi'],
-														['permission' => 'kasir transaksi-laporan', 'route' => 'admin/kasir-laporan', 'title' => 'Laporan'],
-														['permission' => 'kasir produk-lihat', 'route' => 'admin/kasir-produk', 'title' => 'Produk'],
+														[
+															'permission' => 'kasir transaksi-lihat',
+															'route' => 'admin/kasir-transaksi',
+															'title' => 'Transaksi'
+														],
+														[
+															'permission' => 'kasir transaksi-laporan',
+															'route' => 'admin/kasir-laporan',
+															'title' => 'Laporan'
+														],
+														[
+															'permission' => 'kasir produk-lihat',
+															'route' => 'admin/kasir-produk',
+															'title' => 'Produk'
+														],
+													],
+												],
+
+                                                [
+													'icon' => 'ki-outline ki-credit-cart',
+													'permission' => ['layanan kartu-lihat', 'layanan kartu-putra', 'layanan kartu-putri'],
+													'route' => ['admin/layanan-kartu', 'admin/layanan-kartu?jk=Putra', 'admin/layanan-kartu?jk=Putri'],
+													'title' => 'Kartu Anggota',
+													'sub' => [
+														['permission' => 'layanan kartu-lihat', 'route' => 'admin/layanan-kartu', 'title' => 'Semua'],
+														['permission' => 'layanan kartu-putra', 'route' => 'admin/layanan-kartu?jk=Putra', 'title' => 'Putra'],
+														['permission' => 'layanan kartu-putri', 'route' => 'admin/layanan-kartu?jk=Putri', 'title' => 'Putri'],
+													],
+												],
+
+												[
+													'icon' => 'ki-outline ki-shield-tick',
+													'permission' => 'layanan cekplagiasi-lihat',
+													'route' => ['admin/layanan-cekplagiasi', 'admin/layanan-plagiasi'],
+													'title' => 'Cek Plagiasi',
+													'sub' => [
+														['permission' => 'layanan cekplagiasi-lihat', 'route' => 'admin/layanan-cekplagiasi', 'title' => 'Tugas Akhir'],
+														['permission' => 'layanan cekplagiasi-lihat', 'route' => 'admin/layanan-plagiasi', 'title' => 'Non-Tugas Akhir'],
+													],
+												],
+												[
+													'icon' => 'ki-outline ki-document',
+													'permission' => ['layanan bebas pustaka-lihat', 'layanan bebas pustaka-angkatan 2020'],
+													'route' => ['admin/layanan-bebaspustaka', 'admin/layanan-ketbebaspustaka'],
+													'title' => 'Bebas Pustaka',
+													'sub' => [
+														['permission' => 'layanan bebas pustaka-lihat', 'route' => 'admin/layanan-ketbebaspustaka', 'title' => 'Lulusan 2025+'],
+														['permission' => 'layanan bebas pustaka-angkatan 2020', 'route' => 'admin/layanan-bebaspustaka', 'title' => 'Lulusan 2024'],
+													],
+												],
+
+
+												[
+													'icon' => 'ki-outline ki-book',
+													'permission' => ['skripsi-lihat'],
+													'route' => ['admin/layanan-skripsi', 'admin/skripsi'],
+													'title' => 'Skripsi',
+													'sub' => [
+														['permission' => 'skripsi-lihat', 'route' => 'admin/layanan-skripsi', 'title' => 'Lulusan 2025+'],
+														['permission' => 'skripsi-lihat', 'route' => 'admin/skripsi', 'title' => 'Lulusan 2024-'],
 													],
 												],
 											];
-
-											// Menu Akreditasi
-											$akreditasiMenuItems = [
-												['permission' => 'instrumen akreditasi-lihat', 'route' => 'admin/akreditasi-instrumen', 'title' => 'Instrumen'],
-												['permission' => 'kriteria akreditasi-lihat', 'route' => 'admin/akreditasi-kriteria', 'title' => 'Kriteria'],
-											];
-
-											$administrasiMenuItems = [
-												['permission' => 'surat keluar-lihat', 'route' => ['admin/administrasi-surat', 'admin/administrasi-surat*'],  'title' => 'Surat Keluar'],
-											];
-
-											// Fungsi cek permission (bisa array permission)
-											function hasPermission($permissions) {
-												if (is_array($permissions)) {
-													foreach ($permissions as $perm) {
-														if (auth()->user()->hasPermissionTo($perm)) {
-															return true;
-														}
-													}
-													return false;
-												}
-												return auth()->user()->hasPermissionTo($permissions);
-											}
-
-											// Fungsi cek route aktif untuk array route dan wildcard
-											function isActive($routes) {
-												$routes = (array) $routes;
-												foreach ($routes as $route) {
-													if (request()->is($route)) {
-														return true;
-													}
-												}
-												return false;
-											}
-
-											// Fungsi render menu biasa (tanpa submenu)
-											function renderMenu($items) {
-												foreach ($items as $item) {
-													if (!hasPermission($item['permission'])) continue;
-
-													$active = isActive($item['route']) ? 'active' : '';
-													$route = is_array($item['route']) ? $item['route'][0] : $item['route'];
-
-													echo '<div class="menu-item">';
-													echo '<a href="/' . $route . '" class="menu-link ' . $active . '">';
-													echo '<span class="menu-bullet"><span class="bullet bullet-dot"></span></span>';
-													echo '<span class="menu-title">' . $item['title'] . '</span>';
-													echo '</a>';
-													echo '</div>';
-												}
-											}
-
-											// Fungsi render menu dengan submenu (khusus layanan)
-											function renderMenuWithSub($items) {
-												foreach ($items as $item) {
-													if (!hasPermission($item['permission'])) continue;
-
-													$isActiveParent = isActive($item['route']);
-													$hasSub = !empty($item['sub']);
-
-													if ($hasSub) {
-														// Render menu dengan submenu (dropdown)
-														echo '<div data-kt-menu-trigger="click" class="menu-item menu-accordion ' . ($isActiveParent ? 'here show' : '') . '">';
-														echo '<span class="menu-link">';
-														echo '<span class="menu-bullet"><span class="bullet bullet-dot"></span></span>';
-														echo '<span class="menu-title">' . $item['title'] . '</span>';
-														echo '<span class="menu-arrow"></span>';
-														echo '</span>';
-
-														echo '<div class="menu-sub menu-sub-accordion">';
-														foreach ($item['sub'] as $sub) {
-															if (!hasPermission($sub['permission'])) continue;
-
-															$isActiveSub = isActive($sub['route']);
-															$subRoute = is_array($sub['route']) ? $sub['route'][0] : $sub['route'];
-
-															echo '<div class="menu-item">';
-															echo '<a href="/' . $subRoute . '" class="menu-link ' . ($isActiveSub ? 'active' : '') . '">';
-															echo '<span class="menu-bullet"><span class="bullet bullet-dot"></span></span>';
-															echo '<span class="menu-title">' . $sub['title'] . '</span>';
-															echo '</a>';
-															echo '</div>';
-														}
-														echo '</div>';
-
-														echo '</div>';
-													} else {
-														// Render menu langsung tanpa submenu, klik langsung
-														$route = is_array($item['route']) ? $item['route'][0] : $item['route'];
-														echo '<div class="menu-item">';
-														echo '<a href="/' . $route . '" class="menu-link ' . ($isActiveParent ? 'active' : '') . '">';
-														echo '<span class="menu-bullet"><span class="bullet bullet-dot"></span></span>';
-														echo '<span class="menu-title">' . $item['title'] . '</span>';
-														echo '</a>';
-														echo '</div>';
-													}
-												}
-											}
-
-
-											// Cek permission dan aktifkan menu Website
-											$hasWebsitePermission = false;
-											foreach ($websiteMenuItems as $item) {
-												if (hasPermission($item['permission'])) {
-													$hasWebsitePermission = true;
-													break;
-												}
-											}
-											$websiteActive = false;
-											foreach ($websiteMenuItems as $item) {
-												if (isActive($item['route'])) {
-													$websiteActive = true;
-													break;
-												}
-											}
-
-											// Cek permission dan aktifkan menu Koleksi
-											$hasKoleksiPermission = false;
-											foreach ($koleksiMenuItems as $item) {
-												if (hasPermission($item['permission'])) {
-													$hasKoleksiPermission = true;
-													break;
-												}
-											}
-											$koleksiActive = false;
-											foreach ($koleksiMenuItems as $item) {
-												if (isActive($item['route'])) {
-													$koleksiActive = true;
-													break;
-												}
-											}
-
-											// Cek permission dan aktifkan menu Aset
-											$hasAsetPermission = false;
-											foreach ($asetMenuItems as $item) {
-												if (hasPermission($item['permission'])) {
-													$hasAsetPermission = true;
-													break;
-												}
-											}
-											$asetActive = false;
-											foreach ($asetMenuItems as $item) {
-												if (isActive($item['route'])) {
-													$asetActive = true;
-													break;
-												}
-											}
-
-											// Cek permission dan aktifkan menu Layanan
-											$hasLayananPermission = false;
-											foreach ($layananMenuItems as $item) {
-												if (hasPermission($item['permission'])) {
-													$hasLayananPermission = true;
-													break;
-												}
-											}
-											$layananActive = false;
-											foreach ($layananMenuItems as $item) {
-												if (isActive($item['route'])) {
-													$layananActive = true;
-													break;
-												}
-											}
-
-											// Cek permission dan aktifkan menu Akreditasi
-											$hasAkreditasiPermission = false;
-											foreach ($akreditasiMenuItems as $item) {
-												if (hasPermission($item['permission'])) {
-													$hasAkreditasiPermission = true;
-													break;
-												}
-											}
-
-											$akreditasiActive = false;
-											foreach ($akreditasiMenuItems as $item) {
-												if (isActive($item['route'])) {
-													$akreditasiActive = true;
-													break;
-												}
-											}
-
-											// Cek permission dan aktifkan menu Administrasi
-											$hasAdministrasiPermission = false;
-											foreach ($administrasiMenuItems as $item) {
-												if (hasPermission($item['permission'])) {
-													$hasAdministrasiPermission = true;
-													break;
-												}
-											}
-
-											$administrasiActive = false;
-											foreach ($administrasiMenuItems as $item) {
-												if (isActive($item['route'])) {
-													$administrasiActive = true;
-													break;
-												}
-											}
 										@endphp
 
-										{{-- Menu Website --}}
-										@if($hasWebsitePermission)
-											<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ $websiteActive ? 'here show' : '' }}">
-												<span class="menu-link">
-													<span class="menu-icon"><i class="ki-outline ki-element-7 fs-2"></i></span>
-													<span class="menu-title">Website</span>
-													<span class="menu-arrow"></span>
-												</span>
-												<div class="menu-sub menu-sub-accordion">
-													{!! renderMenu($websiteMenuItems) !!}
-												</div>
-											</div>
-										@endif
+										{{-- MENU LAYANAN --}}
+										@foreach($layananMenuItems as $item)
+											@if(hasPermission($item['permission']))
+												@php
+													$isActiveParent = isActive($item['route']);
+												@endphp
 
-										{{-- Menu Koleksi --}}
-										@if($hasKoleksiPermission)
-											<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ $koleksiActive ? 'here show' : '' }}">
-												<span class="menu-link">
-													<span class="menu-icon"><i class="ki-outline ki-design-frame fs-2"></i></span>
-													<span class="menu-title">Koleksi</span>
-													<span class="menu-arrow"></span>
-												</span>
-												<div class="menu-sub menu-sub-accordion">
-													{!! renderMenu($koleksiMenuItems) !!}
-												</div>
-											</div>
-										@endif
+												<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ $isActiveParent ? 'here show' : '' }}">
 
-										{{-- Menu Aset --}}
-										@if($hasAsetPermission)
-											<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ $asetActive ? 'here show' : '' }}">
-												<span class="menu-link">
-													<span class="menu-icon"><i class="ki-outline ki-abstract-47 fs-2"></i></span>
-													<span class="menu-title">Aset</span>
-													<span class="menu-arrow"></span>
-												</span>
-												<div class="menu-sub menu-sub-accordion">
-													{!! renderMenu($asetMenuItems) !!}
-												</div>
-											</div>
-										@endif
+													{{-- PARENT --}}
+                                                    <span class="menu-link">
+                                                        <span class="menu-icon">
+                                                            <i class="{{ $item['icon'] }} fs-2"></i>
+                                                        </span>
 
-										{{-- Menu Layanan --}}
-										@if($hasLayananPermission)
-											<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ $layananActive ? 'here show' : '' }}">
-												<span class="menu-link">
-													<span class="menu-icon"><i class="ki-outline ki-abstract-28 fs-2"></i></span>
-													<span class="menu-title">Layanan</span>
-													<span class="menu-arrow"></span>
-												</span>
-												<div class="menu-sub menu-sub-accordion">
-													{!! renderMenuWithSub($layananMenuItems) !!}
-												</div>
-											</div>
-										@endif
+                                                        <div class="d-flex align-items-center justify-content-between w-100">
+                                                            <span class="menu-title">{{ $item['title'] }}</span>
 
-										{{-- Menu Akreditasi --}}
-										@if($hasAkreditasiPermission)
-											<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ $akreditasiActive ? 'here show' : '' }}">
-												<span class="menu-link">
-													<span class="menu-icon"><i class="ki-outline ki-medal-star fs-2"></i></span>
-													<span class="menu-title">Akreditasi</span>
-													<span class="menu-arrow"></span>
-												</span>
-												<div class="menu-sub menu-sub-accordion">
-													{!! renderMenu($akreditasiMenuItems) !!}
-												</div>
-											</div>
-										@endif
+                                                            <div class="d-flex align-items-center gap-2">
 
-										{{-- Menu Administrasi --}}
-										@if($hasAdministrasiPermission)
-											<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ $administrasiActive ? 'here show' : '' }}">
-												<span class="menu-link">
-													<span class="menu-icon"><i class="ki-outline ki-folder fs-2"></i></span>
-													<span class="menu-title">Administrasi</span>
-													<span class="menu-arrow"></span>
-												</span>
-												<div class="menu-sub menu-sub-accordion">
-													{!! renderMenu($administrasiMenuItems) !!}
+                                                                {{-- Badge Kartu Anggota --}}
+                                                                @if($item['title'] == 'Kartu Anggota' && $belumKartu > 0)
+                                                                    <span class="badge badge-light-danger">
+                                                                        {{ $belumKartu }}
+                                                                    </span>
+                                                                @endif
+
+                                                                {{-- Badge Cek Plagiasi --}}
+                                                                @if($item['title'] == 'Cek Plagiasi' && $belumPlagiasi > 0)
+                                                                    <span class="badge badge-light-danger">
+                                                                        {{ $belumPlagiasi }}
+                                                                    </span>
+                                                                @endif
+
+                                                                {{-- Badge Bebas Pustaka --}}
+                                                                @if($item['title'] == 'Bebas Pustaka' && $belumBebasPustaka > 0)
+                                                                    <span class="badge badge-light-danger">
+                                                                        {{ $belumBebasPustaka }}
+                                                                    </span>
+                                                                @endif
+
+
+
+                                                            </div>
+                                                        </div>
+
+                                                        <span class="menu-arrow"></span>
+                                                    </span>
+
+													{{-- SUB MENU --}}
+													<div class="menu-sub menu-sub-accordion">
+														@foreach($item['sub'] as $sub)
+															@if(hasPermission($sub['permission']))
+																<div class="menu-item">
+																	<a href="/{{ $sub['route'] }}"
+																	class="menu-link {{ request()->fullUrlIs(url($sub['route'])) ? 'active' : '' }}">
+
+																		<span class="menu-bullet">
+																			<span class="bullet bullet-dot"></span>
+																		</span>
+																		<span class="menu-title">{{ $sub['title'] }}</span>
+																	</a>
+																</div>
+															@endif
+														@endforeach
+													</div>
+
 												</div>
-											</div>
-										@endif
+											@endif
+										@endforeach
+
 
 										<!--end:Menu item-->
-                                        @if(
-                                            auth()->user()->hasPermissionTo('absen khidmah-lihat') ||
-                                            auth()->user()->hasPermissionTo('absen lokasi-lihat') ||
-                                            auth()->user()->hasPermissionTo('absen libur-lihat') ||
-                                            auth()->user()->hasPermissionTo('absen rekap-lihat') ||
-                                            auth()->user()->hasPermissionTo('absen izin-lihat') ||
-                                            auth()->user()->hasPermissionTo('absen shift-lihat')
-                                        )
-                                        <!--begin:Menu item-->
-                                        @if(request()->is('admin/absensi-khidmah') || request()->is('admin/absensi-khidmah') || request()->is('admin/absensi-detail_khidmah(*)') || request()->is('admin/rekap-absen'))
-                                        <div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
-                                        @elseif (request()->is('admin/absensi-lokasi'))
-                                        <div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
-                                        @elseif (request()->is('admin/absensi-absen'))
-                                        <div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
-                                        @elseif (request()->is('admin/absensi-holiday'))
-                                        <div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
-                                        @elseif (request()->is('admin/absensi-rekap') || request()->is('admin/rekap-mingguan') || request()->is('admin/rekap-bulanan') )
-                                        <div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
-                                        @elseif (request()->is('admin/absensi-izin'))
-                                        <div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
-                                        @elseif (request()->is('admin/absensi-shift'))
-                                        <div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
-                                        @elseif (request()->is('admin/absensi-barokah'))
-                                        <div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
-                                        @else
-                                        <div data-kt-menu-trigger="click" class="menu-item menu-accordion">
-                                        @endif
-                                            <!--begin:Menu link-->
-                                            <span class="menu-link">
-                                                <span class="menu-icon">
-                                                    <i class="ki-outline ki-user-tick fs-2"></i>
-                                                </span>
-                                                <span class="menu-title">Absensi</span>
-                                                <span class="menu-arrow"></span>
-                                            </span>
-                                            <!--end:Menu link-->
-                                            <!--begin:Menu sub-->
-                                            <div class="menu-sub menu-sub-accordion">
-                                                <!--begin:Menu item-->
-                                                <div class="menu-item">
-                                                    <!--begin:Menu link-->
-                                                    <a class="menu-link {{ request()->is('admin/absensi-absen') ? 'active' : ''}}" href="admin/absensi-absen">
-                                                        <span class="menu-bullet">
-                                                            <span class="bullet bullet-dot"></span>
-                                                        </span>
-                                                        <span class="menu-title">Absen</span>
-                                                    </a>
-                                                    <!--end:Menu link-->
-                                                </div>
-                                                <!--end:Menu item-->
-                                                <!--begin:Menu item-->
-                                                @if(auth()->user()->hasPermissionTo('absen khidmah-lihat'))
-                                                <div class="menu-item">
-                                                    <!--begin:Menu link-->
-                                                    <a class="menu-link {{ request()->is('admin/absensi-khidmah') ? 'active' : ''}}" href="admin/absensi-khidmah">
-                                                        <span class="menu-bullet">
-                                                            <span class="bullet bullet-dot"></span>
-                                                        </span>
-                                                        <span class="menu-title">Khidmah</span>
-                                                    </a>
-                                                    <!--end:Menu link-->
-                                                </div>
-                                                @endif
-                                                <!--end:Menu item-->
-                                                <!--begin:Menu item-->
-                                                @if(auth()->user()->hasPermissionTo('absen lokasi-lihat'))
-                                                <div class="menu-item">
-                                                    <!--begin:Menu link-->
-                                                    <a class="menu-link {{ request()->is('admin/absensi-lokasi') ? 'active' : ''}}" href="admin/absensi-lokasi">
-                                                        <span class="menu-bullet">
-                                                            <span class="bullet bullet-dot"></span>
-                                                        </span>
-                                                        <span class="menu-title">Lokasi</span>
-                                                    </a>
-                                                    <!--end:Menu link-->
-                                                </div>
-                                                @endif
-                                                <!--end:Menu item-->
-                                                <!--begin:Menu item-->
-                                                @if(auth()->user()->hasPermissionTo('absen libur-lihat'))
-                                                <div class="menu-item">
-                                                    <!--begin:Menu link-->
-                                                    <a class="menu-link {{ request()->is('admin/absensi-holiday') ? 'active' : ''}}" href="admin/absensi-holiday">
-                                                        <span class="menu-bullet">
-                                                            <span class="bullet bullet-dot"></span>
-                                                        </span>
-                                                        <span class="menu-title">Hari Libur</span>
-                                                    </a>
-                                                    <!--end:Menu link-->
-                                                </div>
-                                                @endif
-                                                <!--end:Menu item-->
-                                                <!--begin:Menu item-->
-                                                @if(auth()->user()->hasPermissionTo('absen rekap-lihat'))
-                                                <div class="menu-item">
-                                                    <!--begin:Menu link-->
-                                                    <a class="menu-link {{ request()->is('admin/absensi-rekap') || request()->is('admin/rekap-mingguan') || request()->is('admin/rekap-bulanan') ? 'active' : ''}}" href="admin/absensi-rekap">
-                                                        <span class="menu-bullet">
-                                                            <span class="bullet bullet-dot"></span>
-                                                        </span>
-                                                        <span class="menu-title">Rekap</span>
-                                                    </a>
-                                                    <!--end:Menu link-->
-                                                </div>
-                                                @endif
-                                                <!--end:Menu item-->
-                                                <!--begin:Menu item-->
-                                                @if(auth()->user()->hasPermissionTo('absen izin-lihat'))
-                                                <div class="menu-item">
-                                                    <!--begin:Menu link-->
-                                                    <a class="menu-link {{ request()->is('admin/absensi-izin') ? 'active' : ''}}" href="admin/absensi-izin">
-                                                        <span class="menu-bullet">
-                                                            <span class="bullet bullet-dot"></span>
-                                                        </span>
-                                                        <span class="menu-title">Izin</span>
-                                                    </a>
-                                                    <!--end:Menu link-->
-                                                </div>
-                                                @endif
-                                                <!--end:Menu item-->
-                                                <!--begin:Menu item-->
-                                                @if(auth()->user()->hasPermissionTo('absen shift-lihat'))
-                                                <div class="menu-item">
-                                                    <!--begin:Menu link-->
-                                                    <a class="menu-link {{ request()->is('admin/absensi-shift') ? 'active' : ''}}" href="admin/absensi-shift">
-                                                        <span class="menu-bullet">
-                                                            <span class="bullet bullet-dot"></span>
-                                                        </span>
-                                                        <span class="menu-title">Shift</span>
-                                                    </a>
-                                                    <!--end:Menu link-->
-                                                </div>
-                                                @endif
-                                                <!--end:Menu item-->
-                                                <!--begin:Menu item-->
-                                                {{-- <div class="menu-item">
-                                                    <!--begin:Menu link-->
-                                                    <a class="menu-link {{ request()->is('admin/absensi-barokah') ? 'active' : ''}}" href="admin/absensi-barokah">
-                                                        <span class="menu-bullet">
-                                                            <span class="bullet bullet-dot"></span>
-                                                        </span>
-                                                        <span class="menu-title">Barokah</span>
-                                                    </a>
-                                                    <!--end:Menu link-->
-                                                </div> --}}
-                                                <!--end:Menu item-->
-                                            </div>
-                                            <!--end:Menu sub-->
-                                        </div>
-                                        <!--end:Menu item-->
-                                        @endif
+
                                         <!--begin:Menu item-->
 										<div class="menu-item pt-5">
 											<!--begin:Menu content-->
@@ -905,6 +616,7 @@
 					</div>
 					<!--end::Sidebar-->
 					<!--begin::Main-->
+
 					@if (config('app.debug'))
 						<div class="maintenance-alert text-center text-white px-4 py-3">
 							⚠️ Sistem sedang dalam masa perbaikan (maintenance). Beberapa fitur mungkin tidak berjalan dengan normal.

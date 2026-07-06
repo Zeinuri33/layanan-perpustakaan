@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Aset\Aset_gedung;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -15,30 +14,30 @@ class UserController extends Controller
     public function index()
     {
         $user = User::latest()->get();
-        $gedung = Aset_gedung::all();
         $jumlah = User::count();
 
-        return view('admin.user.index', compact('user', 'jumlah', 'gedung'));
+        return view('admin.user.index', compact('user', 'jumlah',));
     }
 
     public function store(Request $request)
     {
-        $foto = $request->file('foto');
-        $foto->storeAs('public/foto', $foto->hashName());
+        $fotoName = null;
+
+        if ($request->hasFile('foto')) {
+            $foto = $request->file('foto');
+            $fotoName = $foto->hashName();
+            $foto->storeAs('public/foto', $fotoName);
+        }
 
         $user = User::create([
-
             'name' => $request->name,
-            'foto' => $foto->hashName(),
+            'foto' => $fotoName, // bisa null
             'jabatan' => $request->jabatan,
             'idstaf' => $request->idstaf,
+            'tempat' => $request->tempat,
             'username' => $request->idstaf,
             'password' => Hash::make($request->idstaf),
-            'tempat' => $request->tempat,
-
-
         ]);
-
 
         return back()->with('success', 'Alhamdulillah, data berhasil tersimpan');
     }

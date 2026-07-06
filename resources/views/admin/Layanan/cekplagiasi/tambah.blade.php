@@ -1,220 +1,169 @@
 @extends('layout.sidebarnavbar')
 @section('admin-konten')
-
-<div class="app-main flex-column flex-row-fluid" id="kt_app_main">
-    <div class="d-flex flex-column flex-column-fluid">
-        <!--begin::Toolbar-->
-        <div id="kt_app_toolbar" class="app-toolbar py-3 py-lg-6">
-            <!--begin::Toolbar container-->
-            <div id="kt_app_toolbar_container" class="app-container container-fluid d-flex flex-stack">
-                <!--begin::Page title-->
-                <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
-                    <!--begin::Title-->
-                    <h1 class="page-heading d-flex text-gray-900 fw-bold fs-3 flex-column justify-content-center my-0">Tambah Data Cek Plagiasi</h1>
-                    <!--end::Title-->
-                    <!--begin::Breadcrumb-->
-                    <ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 my-0 pt-1">
-                        <!--begin::Item-->
-                        <li class="breadcrumb-item text-muted">
-                            <a href="admin/home" class="text-muted text-hover-primary">Beranda</a>
-                        </li>
-                        <!--end::Item-->
-                        <!--begin::Item-->
-                        <li class="breadcrumb-item">
-                            <span class="bullet bg-gray-500 w-5px h-2px"></span>
-                        </li>
-                        <!--end::Item-->
-                        <!--begin::Item-->
-                        <li class="breadcrumb-item text-muted">
-                            <a href="admin/layanan-cekplagiasi" class="text-muted text-hover-primary">Data Cek Plagiasi</a>
-                        </li>
-                        <!--end::Item-->
-                        <!--begin::Item-->
-                        <li class="breadcrumb-item">
-                            <span class="bullet bg-gray-500 w-5px h-2px"></span>
-                        </li>
-                        <!--end::Item-->
-                        <!--begin::Item-->
-                        <li class="breadcrumb-item text-muted">Tambah</li>
-                        <!--end::Item-->
-                    </ul>
-                    <!--end::Breadcrumb-->
+    <div class="app-main flex-column flex-row-fluid" id="kt_app_main">
+        <div class="d-flex flex-column flex-column-fluid">
+            <!--begin::Toolbar-->
+            <div id="kt_app_toolbar" class="app-toolbar py-3 py-lg-6">
+                <!--begin::Toolbar container-->
+                <div id="kt_app_toolbar_container" class="app-container container-fluid d-flex flex-stack">
+                    <!--begin::Page title-->
+                    <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
+                        <!--begin::Title-->
+                        <h1 class="page-heading d-flex text-gray-900 fw-bold fs-3 flex-column justify-content-center my-0">
+                            Tambah Data Cek Plagiasi</h1>
+                        <!--end::Title-->
+                        <!--begin::Breadcrumb-->
+                        <ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 my-0 pt-1">
+                            <!--begin::Item-->
+                            <li class="breadcrumb-item text-muted">
+                                <a href="admin/home" class="text-muted text-hover-primary">Beranda</a>
+                            </li>
+                            <!--end::Item-->
+                            <!--begin::Item-->
+                            <li class="breadcrumb-item">
+                                <span class="bullet bg-gray-500 w-5px h-2px"></span>
+                            </li>
+                            <!--end::Item-->
+                            <!--begin::Item-->
+                            <li class="breadcrumb-item text-muted">
+                                <a href="admin/layanan-cekplagiasi" class="text-muted text-hover-primary">Data Cek
+                                    Plagiasi</a>
+                            </li>
+                            <!--end::Item-->
+                            <!--begin::Item-->
+                            <li class="breadcrumb-item">
+                                <span class="bullet bg-gray-500 w-5px h-2px"></span>
+                            </li>
+                            <!--end::Item-->
+                            <!--begin::Item-->
+                            <li class="breadcrumb-item text-muted">Tambah</li>
+                            <!--end::Item-->
+                        </ul>
+                        <!--end::Breadcrumb-->
+                    </div>
+                    <!--end::Page title-->
+                    <!--begin::Actions-->
+                    <div class="d-flex align-items-center gap-2 gap-lg-3">
+                        <!--begin::Primary button-->
+                        <a href="/" target="blank" class="btn btn-sm btn-light-success">Preview Website</a>
+                        <!--end::Primary button-->
+                    </div>
+                    <!--end::Actions-->
                 </div>
-                <!--end::Page title-->
-                <!--begin::Actions-->
-                <div class="d-flex align-items-center gap-2 gap-lg-3">
-                    <!--begin::Primary button-->
-                    <a href="/" target="blank" class="btn btn-sm btn-light-success">Preview Website</a>
-                    <!--end::Primary button-->
-                </div>
-                <!--end::Actions-->
+                <!--end::Toolbar container-->
             </div>
-            <!--end::Toolbar container-->
-        </div>
-        <!--end::Toolbar-->
-        <!--begin::Content-->
-		<div id="kt_app_content" class="app-content flex-column-fluid">
-			<!--begin::Content container-->
-			<div id="kt_app_content_container" class="app-container container-xxl">
-                <div class="row g-xxl-9">
-                    <div class="col-xl-12">
-                        <div class="card card-flush h-xl-100">
-                            <div class="card-body">
-                                <div class="d-flex flex-stack">
-                                    <div class="fw-bold fs-4">Form Cek Plagiasi</div>
-                                </div>
-                                <div class="separator my-8"></div>
-                                <div class="row mb-10">
-                                    <div class="col">
-                                        <!--begin::Option-->
-                                        <input type="radio" class="btn-check" name="form_option" value="tugasAkhir" id="tugasAkhir" checked />
-                                        <label class="btn btn-outline btn-outline-dashed btn-active-light-primary p-6 d-flex align-items-center mb-5" for="tugasAkhir">
-                                            <i class="ki-outline ki-teacher fs-3x me-4"></i>
-                                            <span class="d-block fw-semibold text-start">
-                                                <span class="text-gray-900 fw-bold d-block fs-3">Tugas Akhir</span>
-                                                <span class="text-muted fw-semibold fs-6">Form digunakan untuk Cek Plagiasi tugas akhir mahasiswa.</span>
-                                            </span>
-                                        </label>
-                                        <!--end::Option-->
+            <!--end::Toolbar-->
+            <!--begin::Content-->
+            <div id="kt_app_content" class="app-content flex-column-fluid">
+                <!--begin::Content container-->
+                <div id="kt_app_content_container" class="app-container container-xxl">
+                    <div class="row g-xxl-9">
+                        <div class="col-xl-12">
+                            <div class="card card-flush h-xl-100">
+                                <div class="card-body">
+                                    <div class="d-flex flex-stack">
+                                        <div class="fw-bold fs-4">Form Cek Plagiasi</div>
                                     </div>
-                                    <div class="col">
-                                        <!--begin::Option-->
-                                        <input type="radio" class="btn-check" name="form_option" value="nonTugasAkhir" id="nonTugasAkhir" />
-                                        <label class="btn btn-outline btn-outline-dashed btn-active-light-primary p-6 d-flex align-items-center" for="nonTugasAkhir">
-                                            <i class="ki-outline ki-book fs-3x me-4"></i>
-                                            <span class="d-block fw-semibold text-start">
-                                                <span class="text-gray-900 fw-bold d-block fs-3">Karya Ilmiah lainnya</span>
-                                                <span class="text-muted fw-semibold fs-6">Form digunakan untuk Cek Plagiasi selain tugas akhir.</span>
-                                            </span>
-                                        </label>
-                                        <!--end::Option-->
+                                    <div class="separator my-8"></div>
+
+                                    <div id="formTugasAkhir">
+                                        <div class="row mb-6">
+                                            <label class="col-lg-4 col-form-label required fw-semibold fs-6">NIM/ID
+                                                Anggota</label>
+                                            <!--end::Label-->
+                                            <div class="col-lg-8 fv-row">
+                                                <form id="mahasiswaForm">
+                                                    <input type="text" name="nim" id="nim" class="form-control"
+                                                        placeholder="Masukkan Nomor Induk Mahasiswa atau ID Anggota OPAC"
+                                                        required>
+                                                    <div class="form-text">Masukkan ID Anggota Perpustakaan untuk hasil yang
+                                                        lebih akurat</div>
+                                                    <button type="submit" class="btn btn-sm btn-light-primary mt-2">
+                                                        <i class="ki-outline ki-plus fs-2"></i>Cek Keanggotaan Mahasiswa
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                        <!-- Form untuk Tugas Akhir -->
+                                        <form id="kt_modal_update_details" class="form" method="POST"
+                                            enctype="multipart/form-data" action="/admin/layanan-cekplagiasi">
+                                            @csrf
+                                            <!--end::Label-->
+                                            <!--begin::Input group-->
+                                            <div id="result"></div>
+                                            <!--end::Input group-->
+
+                                            <div class="separator mb-4"></div>
+
+
+                                            <div class="row mb-6">
+                                                <label class="col-lg-4 col-form-label required fw-semibold fs-6">Dosen
+                                                    Pembimbing 1 Skripsi</label>
+                                                <!--end::Label-->
+                                                <div class="col-lg-8 fv-row">
+                                                    <select class="form-select" name="dosen_id" data-control="select2"
+                                                        data-hide-search="false" data-placeholder="Cari Dosen Pembimbing">
+                                                        <option></option>
+                                                        @foreach ($dosen as $item)
+                                                            @if ($item->nomor == null)
+                                                                <option value="{{ $item->id }}">
+                                                                    {{ $item->nidn . ' - ' . $item->nama }}</option>
+                                                            @else
+                                                                <option value="{{ $item->id }}">
+                                                                    {{ $item->nidn . ' - ' . $item->nama }}*</option>
+                                                            @endif
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="row mb-6">
+                                                <label class="col-lg-4 col-form-label required fw-semibold fs-6">Dosen
+                                                    Pembimbing 2 Skripsi</label>
+                                                <!--end::Label-->
+                                                <div class="col-lg-8 fv-row">
+                                                    <select class="form-select" name="dosen2_id" data-control="select2"
+                                                        data-hide-search="false" data-placeholder="Cari Dosen Pembimbing">
+                                                        <option></option>
+                                                        @foreach ($dosen as $item)
+                                                            @if ($item->nomor == null)
+                                                                <option value="{{ $item->id }}">
+                                                                    {{ $item->nidn . ' - ' . $item->nama }}</option>
+                                                            @else
+                                                                <option value="{{ $item->id }}">
+                                                                    {{ $item->nidn . ' - ' . $item->nama }}*</option>
+                                                            @endif
+                                                        @endforeach
+                                                    </select>
+                                                    <div class="form-text">Dosen yang ada tanda(*) akan menerima notifikasi
+                                                        hasil plagiasi</div>
+                                                </div>
+                                            </div>
+                                            <div class="row mb-6">
+                                                <label class="col-lg-4 col-form-label fw-semibold fs-6">Judul Karya</label>
+                                                <div class="col-lg-8 fv-row">
+                                                    <textarea name="judul" class="form-control" placeholder="Masukkan Judul Karya" data-kt-autosize="true" required></textarea>
+                                                    @error('judul')
+                                                        <small class="text-danger">{{ $message }}</small>
+                                                    @enderror
+                                                </div>
+                                            </div>
+                                            <div class="row mb-6">
+                                                <label class="col-lg-4 col-form-label fw-semibold fs-6">File Karya</label>
+                                                <div class="col-lg-8 fv-row">
+                                                    <input type="file" name="file" class="form-control" required>
+                                                    @error('file')
+                                                        <small class="text-danger">{{ $message }}</small>
+                                                    @enderror
+                                                </div>
+                                            </div>
+
+
+                                            <div class="text-end mt-15">
+                                                <a href="/admin/layanan-plagiasi" class="btn btn-light me-3">Kembali</a>
+                                                <button type="submit" class="btn btn-primary">Simpan</button>
+                                            </div>
+                                        </form>
                                     </div>
-                                </div>
-                                <div id="formTugasAkhir">
-                                    <div class="row mb-6">
-                                        <label class="col-lg-4 col-form-label required fw-semibold fs-6">NIM/ID Anggota</label>
-                                        <!--end::Label-->
-                                        <div class="col-lg-8 fv-row">
-                                            <form id="mahasiswaForm">
-                                                <input type="text" name="nim" id="nim" class="form-control" placeholder="Masukkan Nomor Induk Mahasiswa atau ID Anggota OPAC" required>
-                                                <div class="form-text">Masukkan ID Anggota Perpustakaan untuk hasil yang lebih akurat</div>
-                                                <button type="submit" class="btn btn-sm btn-light-primary mt-2">
-                                                    <i class="ki-outline ki-plus fs-2"></i>Cek Keanggotaan Mahasiswa
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </div>
-                                    <!-- Form untuk Tugas Akhir -->
-                                    <form id="kt_modal_update_details" class="form" method="POST" enctype="multipart/form-data" action="/admin/layanan-cekplagiasi">
-                                        @csrf
-                                        <!--end::Label-->
-                                        <!--begin::Input group-->
-                                        <div id="result"></div>
-                                        <!--end::Input group-->
-
-                                        <div class="separator mb-4"></div>
-
-
-                                        <div class="row mb-6">
-                                            <label class="col-lg-4 col-form-label required fw-semibold fs-6">Dosen Pembimbing 1 Skripsi</label>
-                                            <!--end::Label-->
-                                            <div class="col-lg-8 fv-row">
-                                                <select class="form-select" name="dosen_id" data-control="select2" data-hide-search="false" data-placeholder="Cari Dosen Pembimbing">
-                                                    <option></option>
-                                                    @foreach ($dosen as $item)
-                                                    @if($item->nomor == null)
-                                                    <option value="{{ $item->id }}">{{  $item->nidn. ' - ' .$item->nama }}</option>
-                                                    @else
-                                                    <option value="{{ $item->id }}">{{  $item->nidn. ' - ' .$item->nama }}*</option>
-                                                    @endif
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-6">
-                                            <label class="col-lg-4 col-form-label required fw-semibold fs-6">Dosen Pembimbing 2 Skripsi</label>
-                                            <!--end::Label-->
-                                            <div class="col-lg-8 fv-row">
-                                                <select class="form-select" name="dosen2_id" data-control="select2" data-hide-search="false" data-placeholder="Cari Dosen Pembimbing">
-                                                    <option></option>
-                                                    @foreach ($dosen as $item)
-                                                    @if($item->nomor == null)
-                                                    <option value="{{ $item->id }}">{{  $item->nidn. ' - ' .$item->nama }}</option>
-                                                    @else
-                                                    <option value="{{ $item->id }}">{{  $item->nidn. ' - ' .$item->nama }}*</option>
-                                                    @endif
-                                                    @endforeach
-                                                </select>
-                                                <div class="form-text">Dosen yang ada tanda(*) akan menerima notifikasi hasil plagiasi</div>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-6">
-                                            <label class="col-lg-4 col-form-label fw-semibold fs-6">Judul Karya</label>
-                                            <div class="col-lg-8 fv-row">
-                                                <textarea name="judul" class="form-control" placeholder="Masukkan Judul Karya" data-kt-autosize="true" required></textarea>
-                                                @error('judul')
-                                                    <small class="text-danger">{{ $message }}</small>
-                                                @enderror
-                                            </div>
-                                        </div>
-                                        <div class="row mb-6">
-                                            <label class="col-lg-4 col-form-label fw-semibold fs-6">File Karya</label>
-                                            <div class="col-lg-8 fv-row">
-                                                <input type="file" name="file" class="form-control" required>
-                                                @error('file')
-                                                    <small class="text-danger">{{ $message }}</small>
-                                                @enderror
-                                            </div>
-                                        </div>
-
-
-                                        <div class="text-end mt-15">
-                                            <a href="/admin/layanan-plagiasi" class="btn btn-light me-3">Kembali</a>
-                                            <button type="submit" class="btn btn-primary">Simpan</button>
-                                        </div>
-                                    </form>
-                                </div>
-
-
-                                <div id="formNonTugasAkhir" class="d-none">
-                                    <!-- Form untuk Non Tugas Akhir -->
-                                    <form id="kt_modal_update_details" class="form" method="POST" enctype="multipart/form-data" action="admin/layanan-cekplagiasi/tambah">
-                                        @csrf
-                                        <div class="row mb-6">
-                                            <label class="col-lg-4 col-form-label required fw-semibold fs-6">Nama</label>
-                                            <!--end::Label-->
-                                            <div class="col-lg-8 fv-row">
-                                                <input type="text" name="nama" class="form-control" placeholder="Masukkan Nama" required>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-6">
-                                            <label class="col-lg-4 col-form-label fw-semibold fs-6 required">Keterangan</label>
-                                            <!--end::Label-->
-                                            <div class="col-lg-8 fv-row">
-                                                <input type="text" name="ket" class="form-control" placeholder="Masukkan Keterangan" required>
-                                                <div class="form-text">Masukkan Keterangan seperti program Studi/dosen atau identitas lainnya</div>
-                                            </div>
-                                        </div>
-
-                                        <div class="row mb-6">
-                                            <label class="col-lg-4 col-form-label fw-semibold fs-6 required">Judul Karya</label>
-                                            <div class="col-lg-8 fv-row">
-                                                <textarea name="judul" class="form-control" placeholder="Masukkan Judul Karya" data-kt-autosize="true" required></textarea>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-6">
-                                            <label class="col-lg-4 col-form-label fw-semibold fs-6 required">File Karya</label>
-                                            <div class="col-lg-8 fv-row">
-                                                <input type="file" name="file" class="form-control" placeholder="Upload File Karya" required>
-                                            </div>
-                                        </div>
-                                        <div class="text-end mt-15">
-                                            <a href="/admin/layanan-plagiasi" class="btn btn-light me-3">Cancel</a>
-                                            {{--  <button class="btn btn-primary" >  --}}
-                                            <button type="submit" class="btn btn-primary">Simpan</button>
-                                        </div>
-                                        <!-- Tambahkan elemen form lainnya sesuai kebutuhan -->
-                                    </form>
                                 </div>
                             </div>
                         </div>
@@ -223,48 +172,48 @@
             </div>
         </div>
     </div>
-</div>
 
 
-@include('admin.universitas.mahasiswa.tambah')
-<script src="admin/assets/plugins/global/plugins.bundle.js"></script>
+    @include('admin.universitas.mahasiswa.tambah')
+    <script src="admin/assets/plugins/global/plugins.bundle.js"></script>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Ambil elemen radio buttons
-        const tugasAkhirRadio = document.getElementById('tugasAkhir');
-        const nonTugasAkhirRadio = document.getElementById('nonTugasAkhir');
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ambil elemen radio buttons
+            const tugasAkhirRadio = document.getElementById('tugasAkhir');
+            const nonTugasAkhirRadio = document.getElementById('nonTugasAkhir');
 
-        // Ambil elemen form
-        const formTugasAkhir = document.getElementById('formTugasAkhir');
-        const formNonTugasAkhir = document.getElementById('formNonTugasAkhir');
+            // Ambil elemen form
+            const formTugasAkhir = document.getElementById('formTugasAkhir');
+            const formNonTugasAkhir = document.getElementById('formNonTugasAkhir');
 
-        // Fungsi untuk menampilkan atau menyembunyikan form
-        function toggleForms() {
-            if (tugasAkhirRadio.checked) {
-                formTugasAkhir.classList.remove('d-none');
-                formNonTugasAkhir.classList.add('d-none');
-            } else if (nonTugasAkhirRadio.checked) {
-                formTugasAkhir.classList.add('d-none');
-                formNonTugasAkhir.classList.remove('d-none');
+            // Fungsi untuk menampilkan atau menyembunyikan form
+            function toggleForms() {
+                if (tugasAkhirRadio.checked) {
+                    formTugasAkhir.classList.remove('d-none');
+                    formNonTugasAkhir.classList.add('d-none');
+                } else if (nonTugasAkhirRadio.checked) {
+                    formTugasAkhir.classList.add('d-none');
+                    formNonTugasAkhir.classList.remove('d-none');
+                }
             }
-        }
 
-        // Tambahkan event listener pada perubahan nilai radio buttons
-        tugasAkhirRadio.addEventListener('change', toggleForms);
-        nonTugasAkhirRadio.addEventListener('change', toggleForms);
+            // Tambahkan event listener pada perubahan nilai radio buttons
+            tugasAkhirRadio.addEventListener('change', toggleForms);
+            nonTugasAkhirRadio.addEventListener('change', toggleForms);
 
-        // Panggil fungsi toggleForms saat halaman dimuat untuk mengatur tampilan awal
-        toggleForms();
-    });
-</script>
+            // Panggil fungsi toggleForms saat halaman dimuat untuk mengatur tampilan awal
+            toggleForms();
+        });
+    </script>
 
- <script>
+    <script>
         document.getElementById('mahasiswaForm').addEventListener('submit', function(e) {
             e.preventDefault();
 
             const nim = document.getElementById('nim').value;
-            const url = `https://opac.lib.ibrahimy.ac.id/api/MahasiswaApiController.php?nim=${encodeURIComponent(nim)}&token=lib180597`;
+            const url =
+                `https://opac.ibrahimy.ac.id/api/MahasiswaApiController.php?nim=${encodeURIComponent(nim)}&token=lib180597`;
 
             fetch(url)
                 .then(response => response.json())
@@ -368,9 +317,4 @@
 
         });
     </script>
-
-
 @endsection
-
-
-

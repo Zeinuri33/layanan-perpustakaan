@@ -73,9 +73,10 @@ class TransaksiController extends Controller
 
         $tempat = auth()->user()->tempat;
         $kasir = match ($tempat) {
-            'Perpustakaan Pusat Putra' => 'Putra',
-            'Perpustakaan Putri' => 'Putri',
-            'Fakultas Ilmu Kesehatan UNIB' => 'FIK',
+            'Putra' => 'Putra',
+            'Putri' => 'Putri',
+            'FIK' => 'FIK',
+            'FSEI' => 'FSEI',
             default => 'Unknown'
         };
 

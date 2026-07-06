@@ -31,13 +31,7 @@
                     <!--end::Breadcrumb-->
                 </div>
                 <!--end::Page title-->
-                <!--begin::Actions-->
-                <div class="d-flex align-items-center gap-2 gap-lg-3">
-                    <!--begin::Primary button-->
-                    <a href="/" target="blank" class="btn btn-sm btn-light-success">Preview Website</a>
-                    <!--end::Primary button-->
-                </div>
-                <!--end::Actions-->
+                
             </div>
             <!--end::Toolbar container-->
         </div>
@@ -46,6 +40,68 @@
 		<div id="kt_app_content" class="app-content flex-column-fluid">
 			<!--begin::Content container-->
 			<div id="kt_app_content_container" class="app-container container-xxl">
+                <!--begin::Statistik-->
+                <div class="card mb-5 mb-xl-10">
+                    <div class="card-body pt-9 pb-0">
+                        <!--begin::Details-->
+                        <div class="d-flex flex-wrap flex-sm-nowrap">
+                            <div class="flex-grow-1">
+                                <!--begin::Title-->
+                                <div class="d-flex justify-content-between align-items-start flex-wrap mb-2">
+                                    <!--begin::User-->
+                                    <div class="d-flex flex-column">
+                                        <!--begin::Name-->
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="text-gray-900 fs-2 fw-bold me-1">Pemberkasan Mahasiswa Semester Akhir</div>  
+                                        </div>
+                                        <!--end::Name-->
+                                    </div>
+                                    <!--end::User-->
+                                </div>
+                                <!--end::Title-->
+                                <!--begin::Stats-->
+                                <div class="d-flex flex-wrap flex-stack">
+                                    <!--begin::Wrapper-->
+                                    <div class="d-flex flex-column flex-grow-1 pe-8">
+                                        <!--begin::Stats-->
+                                        <div class="d-flex flex-wrap">
+                                            <!--begin::Stat-->
+                                            <div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 me-6 mb-10">
+                                                <!--begin::Number-->
+                                                <div class="d-flex align-items-center">
+                                                    <i class="ki-outline ki-teacher fs-3 text-primary me-2"></i>
+                                                    <div class="fs-2 fw-bold" data-kt-countup="true" data-kt-countup-value="{{ App\Models\Mahasiswa::count() }}" data-kt-countup-prefix="">0</div><span class="fs-2 ms-1"></span>
+                                                </div>
+                                                <!--end::Number-->
+                                                <!--begin::Label-->
+                                                <div class="fw-semibold fs-6 text-gray-500">Mahasiswa</div>
+                                                <!--end::Label-->
+                                            </div>
+                                            <!--end::Stat-->
+                                        </div>
+                                        <!--end::Stats-->
+                                    </div>
+                                    <!--end::Wrapper-->
+                                    {{-- <!--begin::Progress-->
+                                    <div class="d-flex align-items-center w-200px w-sm-300px flex-column mt-3">
+                                        <div class="d-flex justify-content-between w-100 mt-auto mb-2">
+                                            <span class="fw-semibold fs-6 text-gray-500">Persentase</span>
+                                            <span class="fw-bold fs-6">{{ round($plagiasi->filter(fn($i) => $i->mahasiswa && $i->ket === 'Terverifikasi')->count() / max(1, $plagiasi->filter(fn($i) => $i->mahasiswa)->count()) * 100) }}%</span>
+                                        </div>
+                                        <div class="h-5px mx-3 w-100 bg-light mb-3">
+                                            <div class="bg-success rounded h-5px" role="progressbar" style="width: {{ round($plagiasi->filter(fn($i) => $i->mahasiswa && $i->ket === 'Terverifikasi')->count() / max(1, $plagiasi->filter(fn($i) => $i->mahasiswa)->count()) * 100) }}%;" aria-valuenow="{{ round($plagiasi->filter(fn($i) => $i->mahasiswa && $i->ket === 'Terverifikasi')->count() / max(1, $plagiasi->filter(fn($i) => $i->mahasiswa)->count()) * 100) }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+                                    <!--end::Progress--> --}}
+                                </div>
+                                <!--end::Stats-->
+                            </div>
+                            <!--end::Info-->
+                        </div>
+                        <!--end::Details-->
+                    </div>
+                </div>
+                <!--end::Statistik-->
 				<!--begin::Card-->
 				<div class="card">
 					<!--begin::Card header-->
@@ -117,7 +173,7 @@
 									<th>Nama Mahasiswa</th>
 									<th>Fakultas</th>
 									<th>Prodi</th>
-									<th class="text-center">Angkatan</th>
+									<th class="text-center">Lulusan</th>
 									<th class="text-center">Verifikasi</th>
 									<th class="text-end rounded-end pe-5">Opsi</th>
 								</tr>
@@ -195,7 +251,7 @@
                                             @if(auth()->user()->hasPermissionTo('layanan bebas pustaka-verifikasi'))
 											@if($item->ket == "Selesai")
                                             <div class="menu-item px-3">
-                                                <a href="{{ asset('/admin/layanan-bebaspustaka('.$item->id.')=verifikasi') }}" class="menu-link px-3" target="_blank" >Verifikasi</a>
+                                                <a href="{{ asset('/layanan-bebaspustaka='.$item->id.'/verifikasi') }}" class="menu-link px-3" target="_blank" >Verifikasi</a>
 											</div>
                                             @endif
                                             @endif

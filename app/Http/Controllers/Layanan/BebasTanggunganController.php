@@ -58,9 +58,9 @@ class BebasTanggunganController extends Controller
 
         Yth. Bpk. Muhammad Ali Ridla, M.Kom,
 
-        Mahasiswa atas nama ' . $request->nama . ' saat ini sedang menunggu verifikasi tanda tangan elektronik untuk _Surat Keterangan Bebas Pustaka_.
+        Mahasiswa calon lulusan '. $request->angkatan .' atas nama ' . $request->nama . ' saat ini sedang menunggu verifikasi tanda tangan elektronik untuk _Surat Keterangan Bebas Pustaka_.
         Kami mohon kesediaan Anda untuk melakukan verifikasi melalui tautan berikut:
-        📜 www.lib.ibrahimy.ac.id/layanan-bebaspustaka='.$bebaspustaka->id.'/verifikasi
+        📜 www.layanan.lib.ibrahimy.ac.id/layanan-bebaspustaka='.$bebaspustaka->id.'/verifikasi
         Terima kasih atas perhatian dan kerja samanya.
 
         _Wassalamu’alaikum warahmatullahi wabarakatuh._'
