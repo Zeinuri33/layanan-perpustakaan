@@ -16,9 +16,10 @@ return new class extends Migration
 
             $table->unsignedBigInteger('layanan_plagiasi_id')->nullable();
             $table->string('label');
-            $table->string('nim');
-            $table->string('pengarang');
-            $table->string('judul');
+            $table->string('nim')->nullable();
+            $table->string('pengarang')->nullable();
+            $table->string('judul')->nullable();
+            $table->string('lulusan')->nullable();
             $table->unsignedBigInteger('prodi_id')->nullable();
             $table->timestamps();
 

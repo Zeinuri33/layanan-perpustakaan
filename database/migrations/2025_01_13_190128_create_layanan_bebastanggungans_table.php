@@ -25,6 +25,7 @@ return new class extends Migration
             $table->string('asrama');
             $table->string('judul');
             $table->string('ket')->nullable();
+            $table->string('verifikasi')->nullable();
             $table->timestamps();
         });
     }

@@ -195,7 +195,8 @@
                                     <th class="min-w-250px">Judul TA</th>
                                     <th class="min-w-150px">Pengarang</th>
                                     <th class="text-center min-w-150px">Prodi</th>
-                                    <th class="text-end rounded-end pe-5 min-w-150px">Plagiasi%</th>
+                                    <th class="text-end min-w-150px">Plagiasi%</th>
+                                    <th class="text-end rounded-end pe-5 min-w-180px">Cover</th>
                                 </tr>
                             </thead>
 
@@ -287,6 +288,25 @@
                                             <div class="badge py-3 px-4 badge-success fs-7">{{ optional($item->riwayatPlagiasi->last())->persentase ?? 'Belum ada data' }}%</div>
                                             @endif
                                             @endif
+                                        </td>
+                                        <td class="text-end pe-5">
+                                            <div class="d-flex justify-content-end gap-2">
+                                                <a
+                                                    href="{{ route('skripsi.cover.preview', ['source' => 'plagiasi', 'id' => $item->id]) }}"
+                                                    target="_blank"
+                                                    class="btn btn-sm btn-icon btn-light-primary"
+                                                    title="Preview Cover"
+                                                >
+                                                    <i class="ki-outline ki-eye fs-4"></i>
+                                                </a>
+                                                <a
+                                                    href="{{ route('skripsi.cover.pdf', ['source' => 'plagiasi', 'id' => $item->id]) }}"
+                                                    class="btn btn-sm btn-icon btn-success"
+                                                    title="Export Cover PDF"
+                                                >
+                                                    <i class="ki-outline ki-file-down fs-4"></i>
+                                                </a>
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty

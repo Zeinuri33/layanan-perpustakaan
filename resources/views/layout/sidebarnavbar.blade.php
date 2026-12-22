@@ -395,11 +395,12 @@
 												[
 													'icon' => 'ki-outline ki-book',
 													'permission' => ['skripsi-lihat'],
-													'route' => ['admin/layanan-skripsi', 'admin/skripsi'],
+													'route' => ['admin/layanan-skripsi', 'admin/skripsi', 'admin/cover-skripsi'],
 													'title' => 'Skripsi',
 													'sub' => [
 														['permission' => 'skripsi-lihat', 'route' => 'admin/layanan-skripsi', 'title' => 'Lulusan 2025+'],
 														['permission' => 'skripsi-lihat', 'route' => 'admin/skripsi', 'title' => 'Lulusan 2024-'],
+														['permission' => 'skripsi-lihat', 'route' => 'admin/cover-skripsi', 'title' => 'Cetak Cover Skripsi'],
 													],
 												],
 											];
@@ -616,31 +617,6 @@
 					</div>
 					<!--end::Sidebar-->
 					<!--begin::Main-->
-
-					@if (config('app.debug'))
-						<div class="maintenance-alert text-center text-white px-4 py-3">
-							⚠️ Sistem sedang dalam masa perbaikan (maintenance). Beberapa fitur mungkin tidak berjalan dengan normal.
-						</div>
-					@endif
-
-					<style>
-						.maintenance-alert {
-							background-color: #f59e0b; /* Amber */
-							animation: pulse 1.5s ease-in-out infinite;
-							font-weight: bold;
-							position: relative;
-							z-index: 9999;
-						}
-
-						@keyframes pulse {
-							0%, 100% {
-								opacity: 1;
-							}
-							50% {
-								opacity: 0.6;
-							}
-						}
-					</style>
 
 					@yield('admin-konten')
 					<!--end:::Main-->

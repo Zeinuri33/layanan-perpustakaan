@@ -14,15 +14,17 @@ return new class extends Migration
         Schema::create('mahasiswas', function (Blueprint $table) {
             $table->id();
             $table->string('angkatan');
-            $table->bigIncrements('nim');
+            $table->string('nim');
             $table->string('nama');
-            $table->unsignedBigInteger('prodi_id');
+            $table->string('prodi')->nullable();
+            $table->string('jk')->nullable();
+            $table->unsignedBigInteger('prodi_id')->nullable();
             $table->string('kecamatan')->nullable();
             $table->string('kabupaten')->nullable();
             $table->string('provinsi')->nullable();
             $table->timestamps();
 
-            $table->foreign('prodi_id')->references('id')->on('prodis')->onDelete('cascade');
+            $table->foreign('prodi_id')->references('id')->on('prodis')->onDelete('set null');
         });
     }
 

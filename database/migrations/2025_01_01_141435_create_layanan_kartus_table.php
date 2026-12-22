@@ -20,7 +20,9 @@ return new class extends Migration
             $table->string('kategori');
             $table->string('petugas');
             $table->string('shif');
-            $table->string('ket');
+            $table->string('ket')->nullable();
+            $table->string('slug1')->nullable();
+            $table->string('slug2')->nullable();
             $table->timestamps();
         });
     }

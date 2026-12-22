@@ -234,6 +234,12 @@ Route::middleware(['auth', PermissionMiddleware::class . ':kasir transaksi-lapor
 Route::middleware(['auth', PermissionMiddleware::class . ':skripsi-lihat'])->group(function () {
     Route::resource('/admin/skripsi', SkripsiController::class);
     Route::get('/admin/layanan-skripsi', [SkripsiController::class, 'latest']);
+
+    // Cetak Cover Skripsi
+    Route::get('/admin/cover-skripsi', [SkripsiController::class, 'coverIndex'])->name('skripsi.cover.index');
+    Route::get('/admin/cover-skripsi/export', [SkripsiController::class, 'coverPdfAll'])->name('skripsi.cover.export-all');
+    Route::get('/admin/cover-skripsi/{source}/{id}/preview', [SkripsiController::class, 'coverPreview'])->name('skripsi.cover.preview');
+    Route::get('/admin/cover-skripsi/{source}/{id}/pdf', [SkripsiController::class, 'coverPdf'])->name('skripsi.cover.pdf');
 });
 Route::middleware(['auth', PermissionMiddleware::class . ':skripsi-hapus'])->group(function () {
     Route::get('/admin/skripsi/{id}/hapus', [SkripsiController::class, 'destroy']);
