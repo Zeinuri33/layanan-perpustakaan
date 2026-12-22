@@ -6,8 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Layanan\Layanan_plagiasi;
 use App\Models\Layanan\Skripsi;
 use App\Models\Prodi;
+use App\Services\SkripsiCoverPdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class SkripsiController extends Controller
 {
@@ -333,6 +336,205 @@ class SkripsiController extends Controller
         $prodi = Prodi::all();
 
         return view('katalog-skripsi', compact('hasil', 'search' , 'prodi'));
+    }
+
+    /**
+     * Halaman daftar cetak cover skripsi (gabungan skripsi manual & data plagiasi).
+     */
+    public function coverIndex(Request $request)
+    {
+        $items = $this->coverItems($request);
+
+        $perPage = 10;
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $covers = new LengthAwarePaginator(
+            $items->forPage($page, $perPage)->values(),
+            $items->count(),
+            $perPage,
+            $page,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'query' => $request->query(),
+            ]
+        );
+
+        $prodi = Prodi::orderBy('prodi')->get();
+        $tahunSekarang = (int) date('Y');
+
+        return view('admin.Layanan.skripsi.cover.index', compact(
+            'covers',
+            'prodi',
+            'tahunSekarang'
+        ));
+    }
+
+    /**
+     * Preview cover skripsi (cover depan, pinggir, belakang) dalam bentuk HTML.
+     */
+    public function coverPreview($source, $id)
+    {
+        $item = $this->resolveCoverItem((string) $source, $id);
+
+        return view('admin.Layanan.skripsi.cover.preview', compact('item'));
+    }
+
+    /**
+     * Export cover skripsi (cover depan, pinggir, belakang) ke PDF.
+     */
+    public function coverPdf($source, $id, SkripsiCoverPdf $coverPdf)
+    {
+        $item = $this->resolveCoverItem((string) $source, $id);
+        $pdf = $coverPdf->make([$item]);
+        $filename = $this->coverFilename($item['pengarang'], $item['nim']);
+
+        return response($pdf->Output($filename, 'S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            'Cache-Control' => 'private, max-age=0, must-revalidate',
+        ]);
+    }
+
+    /**
+     * Export semua cover skripsi sesuai filter ke satu file PDF.
+     */
+    public function coverPdfAll(Request $request, SkripsiCoverPdf $coverPdf)
+    {
+        $items = $this->coverItems($request);
+
+        if ($items->isEmpty()) {
+            return back()->with('error', 'Tidak ada data skripsi yang bisa dicetak covernya.');
+        }
+
+        $pdf = $coverPdf->make($items->all());
+        $filename = 'Cover Skripsi - Perpustakaan Ibrahimy.pdf';
+
+        return response($pdf->Output($filename, 'S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            'Cache-Control' => 'private, max-age=0, must-revalidate',
+        ]);
+    }
+
+    /**
+     * Ambil data skripsi dari kedua sumber dengan menerapkan filter yang sama.
+     */
+    private function coverItems(Request $request): Collection
+    {
+        $search = trim((string) $request->query('search', ''));
+        $prodiId = $request->query('prodi');
+        $lulusan = $request->query('lulusan');
+
+        $skripsiQuery = Skripsi::with('prodi');
+        $plagiasiQuery = Layanan_plagiasi::with(['mahasiswa.programstudi'])
+            ->whereNotNull('mahasiswa_id');
+
+        if ($search !== '') {
+            $skripsiQuery->where(function ($q) use ($search) {
+                $q->where('judul', 'LIKE', "%{$search}%")
+                    ->orWhere('pengarang', 'LIKE', "%{$search}%")
+                    ->orWhere('nim', 'LIKE', "%{$search}%")
+                    ->orWhere('label', 'LIKE', "%{$search}%");
+            });
+
+            $plagiasiQuery->where(function ($q) use ($search) {
+                $q->where('judul', 'LIKE', "%{$search}%")
+                    ->orWhereHas('mahasiswa', function ($m) use ($search) {
+                        $m->where('nama', 'LIKE', "%{$search}%")
+                            ->orWhere('nim', 'LIKE', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($prodiId) {
+            $skripsiQuery->where('prodi_id', $prodiId);
+            $plagiasiQuery->whereHas('mahasiswa', function ($m) use ($prodiId) {
+                $m->where('prodi_id', $prodiId);
+            });
+        }
+
+        if ($lulusan) {
+            $skripsiQuery->where('lulusan', $lulusan);
+            $plagiasiQuery->whereHas('mahasiswa', function ($m) use ($lulusan) {
+                $m->where('angkatan', ((int) $lulusan) - 4);
+            });
+        }
+
+        $skripsiItems = $skripsiQuery->get()->map(fn ($item) => $this->coverItemFromSkripsi($item));
+        $plagiasiItems = $plagiasiQuery->get()->map(fn ($item) => $this->coverItemFromPlagiasi($item));
+
+        return $skripsiItems
+            ->concat($plagiasiItems)
+            ->sortBy([
+                ['lulusan', 'desc'],
+                ['prodi', 'asc'],
+                ['pengarang', 'asc'],
+            ])
+            ->values();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function resolveCoverItem(string $source, $id): array
+    {
+        if ($source === 'skripsi') {
+            $skripsi = Skripsi::with('prodi')->findOrFail($id);
+
+            return $this->coverItemFromSkripsi($skripsi);
+        }
+
+        if ($source === 'plagiasi') {
+            $plagiasi = Layanan_plagiasi::with(['mahasiswa.programstudi'])->findOrFail($id);
+
+            return $this->coverItemFromPlagiasi($plagiasi);
+        }
+
+        abort(404);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function coverItemFromSkripsi(Skripsi $skripsi): array
+    {
+        return [
+            'source' => 'skripsi',
+            'id' => $skripsi->id,
+            'judul' => $skripsi->judul ?: '-',
+            'pengarang' => $skripsi->pengarang ?: '-',
+            'nim' => $skripsi->nim ?: '-',
+            'lulusan' => $skripsi->lulusan ?: '-',
+            'prodi' => $skripsi->prodi?->prodi ?: '-',
+            'fakultas' => $skripsi->prodi?->fakultas ?: '-',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function coverItemFromPlagiasi(Layanan_plagiasi $plagiasi): array
+    {
+        $mahasiswa = $plagiasi->mahasiswa;
+        $angkatan = $mahasiswa?->angkatan;
+
+        return [
+            'source' => 'plagiasi',
+            'id' => $plagiasi->id,
+            'judul' => $plagiasi->judul ?: '-',
+            'pengarang' => $mahasiswa?->nama ?: ($plagiasi->nama ?: '-'),
+            'nim' => $mahasiswa?->nim ?: '-',
+            'lulusan' => $angkatan ? ((int) $angkatan + 4) : '-',
+            'prodi' => $mahasiswa?->programstudi?->prodi ?: '-',
+            'fakultas' => $mahasiswa?->programstudi?->fakultas ?: '-',
+        ];
+    }
+
+    private function coverFilename(string $nama, string $nim): string
+    {
+        $safe = preg_replace('/[^A-Za-z0-9 ._-]+/', '', $nama.' - '.$nim);
+        $safe = trim((string) $safe, " .-_");
+
+        return 'Cover Skripsi - '.($safe !== '' ? $safe : 'Skripsi').'.pdf';
     }
 }
 

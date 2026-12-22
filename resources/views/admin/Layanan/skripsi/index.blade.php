@@ -309,6 +309,16 @@
                                                 @endcan
                                                 <!--end::Menu item-->
                                                 <!--begin::Menu item-->
+                                                <div class="menu-item px-3">
+                                                    <a class="menu-link px-3" target="_blank" href="{{ route('skripsi.cover.preview', ['source' => 'skripsi', 'id' => $item->id]) }}">Preview Cover</a>
+                                                </div>
+                                                <!--end::Menu item-->
+                                                <!--begin::Menu item-->
+                                                <div class="menu-item px-3">
+                                                    <a class="menu-link px-3" href="{{ route('skripsi.cover.pdf', ['source' => 'skripsi', 'id' => $item->id]) }}">Export Cover PDF</a>
+                                                </div>
+                                                <!--end::Menu item-->
+                                                <!--begin::Menu item-->
                                                 @can('skripsi-hapus')
                                                 <div class="menu-item px-3">
                                                     <a href="{{ asset('/admin/skripsi/'.$item->id.'/hapus') }}" class="menu-link px-3 delete-button">Hapus</a>
